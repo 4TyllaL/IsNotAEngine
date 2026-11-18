@@ -144,24 +144,24 @@ pub fn show_tray_menu(hwnd: HWND, is_paused: bool, info: &TrayInfo) {
         let Ok(menu) = CreatePopupMenu() else { return };
 
         // Cabeçalho informativo (desabilitado): nome e estado do motor.
-        let header = if is_paused { w!("IsNotAEngine  ·  pausado") } else { w!("IsNotAEngine  ·  rodando") };
-        let _ = AppendMenuW(menu, MF_STRING | MF_GRAYED, 0, header);
+        let header = wide(&crate::i18n::t(if is_paused { "rs.tray_header_paused" } else { "rs.tray_header_running" }));
+        let _ = AppendMenuW(menu, MF_STRING | MF_GRAYED, 0, PCWSTR(header.as_ptr()));
         if !info.current_title.is_empty() {
-            let line = wide(&format!("Agora: {}", info.current_title.replace('&', "&&")));
+            let line = wide(&crate::i18n::tf("rs.tray_now", &[("title", &info.current_title.replace('&', "&&"))]));
             let _ = AppendMenuW(menu, MF_STRING | MF_GRAYED, 0, PCWSTR(line.as_ptr()));
         }
         let _ = AppendMenuW(menu, MF_SEPARATOR, 0, PCWSTR::null());
 
-        let _ = AppendMenuW(menu, MF_STRING, IDM_OPEN_STUDIO, w!("Abrir o Studio"));
+        let _ = AppendMenuW(menu, MF_STRING, IDM_OPEN_STUDIO, PCWSTR(wide(&crate::i18n::t("rs.tray_open")).as_ptr()));
         let _ = SetMenuDefaultItem(menu, IDM_OPEN_STUDIO as u32, 0);
         let _ = AppendMenuW(menu, MF_SEPARATOR, 0, PCWSTR::null());
 
-        let pause_text = if is_paused { w!("Retomar animação") } else { w!("Pausar animação") };
-        let _ = AppendMenuW(menu, MF_STRING, IDM_TOGGLE_PAUSE, pause_text);
-        let _ = AppendMenuW(menu, MF_STRING, IDM_NEXT_WALLPAPER, w!("Próximo wallpaper"));
-        let _ = AppendMenuW(menu, MF_STRING, IDM_START_SCREENSAVER, w!("Proteção de tela viva"));
+        let pause_text = wide(&crate::i18n::t(if is_paused { "rs.tray_resume" } else { "rs.tray_pause" }));
+        let _ = AppendMenuW(menu, MF_STRING, IDM_TOGGLE_PAUSE, PCWSTR(pause_text.as_ptr()));
+        let _ = AppendMenuW(menu, MF_STRING, IDM_NEXT_WALLPAPER, PCWSTR(wide(&crate::i18n::t("rs.tray_next")).as_ptr()));
+        let _ = AppendMenuW(menu, MF_STRING, IDM_START_SCREENSAVER, PCWSTR(wide(&crate::i18n::t("rs.tray_screensaver")).as_ptr()));
         let perf_flags = if info.performance_always { MF_STRING | MF_CHECKED } else { MF_STRING };
-        let _ = AppendMenuW(menu, perf_flags, IDM_TOGGLE_PERFORMANCE, w!("Modo desempenho (sempre)"));
+        let _ = AppendMenuW(menu, perf_flags, IDM_TOGGLE_PERFORMANCE, PCWSTR(wide(&crate::i18n::t("rs.tray_perf")).as_ptr()));
 
         if let Ok(sub_menu) = CreatePopupMenu() {
             let mut ids: Vec<String> = Vec::new();
@@ -198,17 +198,17 @@ pub fn show_tray_menu(hwnd: HWND, is_paused: bool, info: &TrayInfo) {
                     add(sub_menu, &it.path, info.titles.get(&it.path).unwrap_or(&it.title));
                 }
                 if mine.len() > MAX_IMPORTED_IN_MENU {
-                    let _ = AppendMenuW(sub_menu, MF_STRING | MF_GRAYED, 0, w!("… mais no Studio"));
+                    let _ = AppendMenuW(sub_menu, MF_STRING | MF_GRAYED, 0, PCWSTR(wide(&crate::i18n::t("rs.tray_more")).as_ptr()));
                 }
             }
             if let Ok(mut slot) = MENU_WALLPAPERS.lock() {
                 *slot = ids;
             }
-            let _ = AppendMenuW(menu, MF_POPUP | MF_STRING, sub_menu.0 as usize, w!("Aplicar em todos"));
+            let _ = AppendMenuW(menu, MF_POPUP | MF_STRING, sub_menu.0 as usize, PCWSTR(wide(&crate::i18n::t("rs.tray_apply_all")).as_ptr()));
         }
 
         let _ = AppendMenuW(menu, MF_SEPARATOR, 0, PCWSTR::null());
-        let _ = AppendMenuW(menu, MF_STRING, IDM_EXIT, w!("Sair"));
+        let _ = AppendMenuW(menu, MF_STRING, IDM_EXIT, PCWSTR(wide(&crate::i18n::t("rs.tray_exit")).as_ptr()));
 
         let _ = SetForegroundWindow(hwnd);
         let _ = TrackPopupMenu(menu, TPM_RIGHTBUTTON | TPM_BOTTOMALIGN, pt.x, pt.y, None, hwnd, None);

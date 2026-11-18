@@ -204,6 +204,7 @@ struct Transition {
 
 impl Engine {
     pub fn new(config: EngineConfig) -> Result<Self> {
+        crate::i18n::set_active(&config.language);
         info!("Inicializando IsNotAEngine...");
 
         let listener = DesktopEventListener::new()?;
@@ -888,6 +889,7 @@ impl Engine {
                     if let Some(lang) = lang {
                         info!(language = %lang, "Idioma alterado via Studio");
                         self.config.language = lang;
+                        crate::i18n::set_active(&self.config.language);
                         let _ = self.config.save();
                         self.notify_language();
                     }
@@ -1669,11 +1671,11 @@ impl Engine {
     /// imagem. Devolve se aplicou.
     fn freeze_wallpaper(&mut self, spec: &str, monitor_id: usize) -> bool {
         let Some(v) = self.viewports.iter().find(|v| v.monitor.id == monitor_id) else {
-            self.notify_import_error("Monitor não encontrado.");
+            self.notify_import_error(&crate::i18n::t("rs.err_monitor_missing"));
             return false;
         };
         let Some((key, code)) = WallpaperManager::shader_source(spec) else {
-            self.notify_import_error("Só dá para congelar shaders (os wallpapers web e de vídeo não).");
+            self.notify_import_error(&crate::i18n::t("rs.err_freeze_shaders_only"));
             return false;
         };
         let (w, h) = freeze_size(v.monitor.width, v.monitor.height);
@@ -1683,7 +1685,7 @@ impl Engine {
                 .ok();
         }
         let Some(renderer) = self.snapshot_renderer.as_mut() else {
-            self.notify_import_error("A GPU não está disponível para renderizar a imagem.");
+            self.notify_import_error(&crate::i18n::t("rs.err_gpu_unavailable"));
             return false;
         };
         let started = Instant::now();
@@ -1696,13 +1698,13 @@ impl Engine {
             .ok()
             .and_then(|px| crate::render::offscreen::encode_png(&px, w, h));
         let Some(png) = png else {
-            self.notify_import_error("Falha ao renderizar o shader em alta resolução.");
+            self.notify_import_error(&crate::i18n::t("rs.err_freeze_render"));
             return false;
         };
         let dir = EngineConfig::config_path().parent().unwrap_or(std::path::Path::new(".")).join("wallpapers");
         let file = dir.join(format!("{}_{w}x{h}.png", crate::shadertoy::file_stem(&key)));
         if let Err(e) = std::fs::create_dir_all(&dir).and_then(|_| std::fs::write(&file, &png)) {
-            self.notify_import_error(&format!("Não consegui gravar a imagem: {e}"));
+            self.notify_import_error(&crate::i18n::tf("rs.err_write_image", &[("error", &e.to_string())]));
             return false;
         }
         info!(shader = %key, width = w, height = h, ms = started.elapsed().as_millis() as u64, "Shader congelado em imagem");
@@ -1787,7 +1789,7 @@ impl Engine {
             Err(e) => {
                 error!(path = %file.display(), error = %e, "Não consegui mandar o wallpaper para a Lixeira");
                 let _ = self.config.save();
-                self.notify_removed(serde_json::json!({"ok": false, "path": spec, "message": format!("Não consegui mandar para a Lixeira: {e}"), "replaced": using, "replacement": "matrix"}));
+                self.notify_removed(serde_json::json!({"ok": false, "path": spec, "message": crate::i18n::tf("rs.err_trash", &[("error", &e.to_string())]), "replaced": using, "replacement": "matrix"}));
             }
         }
     }
@@ -1922,7 +1924,7 @@ impl Engine {
                 current_path: Some((*first).clone()),
                 ..Default::default()
             },
-            Some(_) => crate::desktop::tray::TrayInfo { current_title: "vários wallpapers".into(), ..Default::default() },
+            Some(_) => crate::desktop::tray::TrayInfo { current_title: crate::i18n::t("rs.tray_many"), ..Default::default() },
         };
         info.performance_always = self.config.performance_mode == crate::config::PerformanceMode::Always;
         info.titles = self.config.wallpaper_titles.clone();
@@ -1991,7 +1993,7 @@ impl Engine {
         let dir = std::env::temp_dir().join("isnotaengine_shadertoy");
         let file = dir.join(format!("{stem}.hlsl"));
         if let Err(e) = std::fs::create_dir_all(&dir).and_then(|_| std::fs::write(&file, hlsl)) {
-            self.notify_import_error(&format!("Não consegui gravar o shader convertido: {e}"));
+            self.notify_import_error(&crate::i18n::tf("rs.err_write_shader", &[("error", &e.to_string())]));
             return;
         }
         for w in warnings {
@@ -2024,7 +2026,7 @@ impl Engine {
         if is_glsl {
             let title = src_path.file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_default();
             let converted = std::fs::read_to_string(src_path)
-                .map_err(|e| format!("Não consegui ler o arquivo: {e}"))
+                .map_err(|e| crate::i18n::tf("rs.err_read_file", &[("error", &e.to_string())]))
                 .and_then(|code| crate::shadertoy::convert(&code, &title));
             match converted {
                 Ok(c) => {

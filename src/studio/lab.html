@@ -82,13 +82,13 @@
 <div class="lab">
   <div class="bar">
     <h2>Lab</h2>
-    <label class="field"><span>Modelo</span><select id="tpl" title="Começar de um modelo ou de um shader existente"><option value="">Começar de…</option></select></label>
-    <label class="field"><span>Arquivo</span><input type="text" id="name" value="meu_shader" title="Nome do arquivo" spellcheck="false"></label>
-    <button class="btn" id="save"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v6h8V4M8 20v-6h8v6"/></svg>Salvar</button>
-    <button class="btn primary" id="apply"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>Aplicar no desktop</button>
-    <label class="chk"><input type="checkbox" id="live">Atualizar o desktop ao digitar</label>
+    <label class="field"><span data-i18n="labui.template">Modelo</span><select id="tpl" title="Começar de um modelo ou de um shader existente" data-i18n-title="labui.template_title"><option value="" data-i18n="labui.template_start">Começar de…</option></select></label>
+    <label class="field"><span data-i18n="labui.file">Arquivo</span><input type="text" id="name" value="meu_shader" title="Nome do arquivo" data-i18n-title="labui.file_title" spellcheck="false"></label>
+    <button class="btn" id="save"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v6h8V4M8 20v-6h8v6"/></svg><span data-i18n="labui.save">Salvar</span></button>
+    <button class="btn primary" id="apply"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span data-i18n="labui.apply">Aplicar no desktop</span></button>
+    <label class="chk"><input type="checkbox" id="live"><span data-i18n="labui.live">Atualizar o desktop ao digitar</span></label>
     <span class="sp"></span>
-    <span class="st busy" id="st"><i></i><span>pronto</span></span>
+    <span class="st busy" id="st" data-k="ready"><i></i><span>pronto</span></span>
   </div>
   <div class="card">
     <div class="card-h"><span class="dot"></span><span class="name">shader.hlsl</span></div>
@@ -102,14 +102,35 @@
     <pre id="err"></pre>
     <div class="card params" id="params" hidden></div>
     <div class="card hint">
-      <b>Contrato do shader</b>
+      <b data-i18n="labui.contract">Contrato do shader</b>
       <ul><li><code>float4 ps_main(float4 pos : SV_Position) : SV_Target</code></li><li><code>T()</code></li><li><code>frag_p(pos)</code></li><li><code>P(i)</code></li><li><code>finish(col, pos)</code></li></ul>
-      <div style="margin-top:10px">Parâmetros ajustáveis com <code>// param: nome min max padrão</code>. Cursor: <code>cursor_swirl()</code> e <code>cursor_lens()</code>. Detalhes em <code>docs/shader-contract.md</code>.</div>
+      <div style="margin-top:10px" data-i18n-rich="labui.contract_note">Parâmetros ajustáveis com <code>// param: nome min max padrão</code>. Cursor: <code>cursor_swirl()</code> e <code>cursor_lens()</code>. Detalhes em <code>docs/shader-contract.md</code>.</div>
     </div>
   </div>
 </div>
 <script>
 const $ = s => document.querySelector(s);
+/* i18n: o catálogo é o do Studio (mesmo origin). Aberta sozinha, a página fica com o texto em pt-BR do HTML. */
+const labMsgs = () => { try { return (parent !== window && parent.getI18N && parent.getI18N().messages) || {}; } catch { return {}; } };
+const lt = (key, vars) => String(labMsgs()[key] ?? key).replace(/\{(\w+)\}/g, (m, k) => vars && k in vars ? vars[k] : m);
+function labRich(el, str) {   // só <code>: nó a nó, nunca innerHTML
+  const frag = document.createDocumentFragment(); let cur = frag, last = 0, m; const re = /<(\/?)code>/g;
+  while ((m = re.exec(str))) {
+    if (m.index > last) cur.appendChild(document.createTextNode(str.slice(last, m.index))); last = re.lastIndex;
+    if (m[1]) { if (cur !== frag) cur = frag; } else { const c = document.createElement('code'); frag.appendChild(c); cur = c; }
+  }
+  if (last < str.length) cur.appendChild(document.createTextNode(str.slice(last)));
+  el.replaceChildren(frag);
+}
+function applyLabI18n() {
+  const M = labMsgs();
+  document.querySelectorAll('[data-i18n]').forEach(el => { const s = M[el.dataset.i18n]; if (s != null) el.textContent = s; });
+  document.querySelectorAll('[data-i18n-title]').forEach(el => { const s = M[el.getAttribute('data-i18n-title')]; if (s != null) el.title = s; });
+  document.querySelectorAll('[data-i18n-rich]').forEach(el => { const s = M[el.dataset.i18nRich]; if (s != null) labRich(el, s); });
+  // O estado só é retraduzido enquanto ainda for o inicial ("pronto"); depois disso vale a última mensagem real.
+  if (st.dataset.k === 'ready') st.querySelector('span').textContent = lt('labui.ready');
+  $('#pp').textContent = paused ? lt('ui.resume') : lt('ui.pause');
+}
 const code = $('#code'), cv = $('#cv'), g = cv.getContext('2d'), st = $('#st'), errBox = $('#err');
 const TEMPLATE = `// Meu shader: edite e veja ao vivo ao lado.
 // param: brilho 0.2 2 1
@@ -165,8 +186,8 @@ function renderParams() {
   const box = $('#params'); box.textContent = ''; box.hidden = !ps.length;
   if (!ps.length) return;
   const head = document.createElement('div'); head.className = 'ph';
-  const t = document.createElement('span'); t.textContent = 'Parâmetros';
-  const reset = document.createElement('button'); reset.className = 'btn'; reset.textContent = 'Padrões';
+  const t = document.createElement('span'); t.textContent = lt('labui.params');
+  const reset = document.createElement('button'); reset.className = 'btn'; reset.textContent = lt('ui.defaults');
   reset.onclick = () => { pvals = {}; store.set('lab.pvals', '{}'); pSig = ''; renderParams(); pushParams(); };
   head.append(t, reset); box.appendChild(head);
   for (const p of ps) {
@@ -186,18 +207,18 @@ function renderParams() {
 let pushTimer = 0;
 function pushParams() { clearTimeout(pushTimer); pushTimer = setTimeout(() => { if (savedPath) parent.postMessage({ lab: 'params', path: savedPath, values: pcurrent() }, '*'); }, 80); }
 
-function setStatus(kind, text) { st.className = 'st ' + kind; st.querySelector('span').textContent = text; }
+function setStatus(kind, text) { st.className = 'st ' + kind; st.querySelector('span').textContent = text; delete st.dataset.k; }
 let ok = false, rev = 0, compileTimer = 0, saveTimer = 0, savedPath = '';
 
 // O erro do FXC cita "(linha,coluna)"; o prefixo de common.hlsli não conta porque o motor usa #line 1.
 async function compile() {
-  const my = ++rev; setStatus('busy', 'compilando…');
+  const my = ++rev; setStatus('busy', lt('labui.compiling'));
   let res, msg;
   try { res = await fetch('/lab/code', { method: 'POST', body: code.value }); msg = await res.text(); }
-  catch (e) { if (my === rev) { setStatus('err', 'sem conexão com o motor'); } return; }
+  catch (e) { if (my === rev) { setStatus('err', lt('labui.no_engine')); } return; }
   if (my !== rev) return;                       // chegou uma edição mais nova
-  if (res.ok) { ok = true; errBox.style.display = 'none'; setStatus('ok', 'compilado'); if ($('#live').checked && savedPath) save(false); }
-  else { errBox.textContent = msg; errBox.style.display = 'block'; setStatus('err', ok ? 'erro (mantendo o último válido)' : 'erro'); }
+  if (res.ok) { ok = true; errBox.style.display = 'none'; setStatus('ok', lt('labui.compiled')); if ($('#live').checked && savedPath) save(false); }
+  else { errBox.textContent = msg; errBox.style.display = 'block'; setStatus('err', ok ? lt('labui.err_kept') : lt('labui.err')); }
 }
 code.addEventListener('input', () => {
   gutter(); store.set('lab.code', code.value); renderParams();
@@ -210,16 +231,16 @@ tabName();
 async function save(announce) {
   const res = await fetch('/lab/save?name=' + encodeURIComponent($('#name').value), { method: 'POST', body: code.value });
   const path = await res.text();
-  if (!res.ok) { setStatus('err', 'falha ao salvar: ' + path); return null; }
-  savedPath = path; if (announce) setStatus('ok', 'salvo');
+  if (!res.ok) { setStatus('err', lt('labui.save_failed', { path })); return null; }
+  savedPath = path; if (announce) setStatus('ok', lt('labui.saved'));
   parent.postMessage({ lab: 'params', path, values: pcurrent() }, '*');    // o preset (valores) acompanha o arquivo salvo
   return path;
 }
 $('#save').onclick = () => save(true);
 $('#apply').onclick = async () => {
-  if (!ok) { setStatus('err', 'corrija os erros antes de aplicar'); return; }
+  if (!ok) { setStatus('err', lt('labui.fix_first')); return; }
   const path = await save(false);
-  if (path) { parent.postMessage({ lab: 'apply', path, values: pcurrent() }, '*'); setStatus('ok', 'aplicado no desktop'); }
+  if (path) { parent.postMessage({ lab: 'apply', path, values: pcurrent() }, '*'); setStatus('ok', lt('labui.applied')); }
 };
 
 fetch('/lab/list').then(r => r.json()).then(list => {
@@ -239,7 +260,7 @@ $('#tpl').onchange = async e => {
 
 // ---------- prévia ----------
 let paused = false, t0 = performance.now(), tPaused = 0, last = 0, frames = 0, fpsT = performance.now();
-$('#pp').onclick = () => { paused = !paused; $('#pp').textContent = paused ? 'Retomar' : 'Pausar'; if (paused) tPaused = performance.now(); else t0 += performance.now() - tPaused; };
+$('#pp').onclick = () => { paused = !paused; $('#pp').textContent = paused ? lt('ui.resume') : lt('ui.pause'); if (paused) tPaused = performance.now(); else t0 += performance.now() - tPaused; };
 $('#res').onchange = () => { const [w, h] = $('#res').value.split('×').map(Number); cv.width = w; cv.height = h; };
 async function loop() {
   if (!document.hidden && ok && !paused) {
@@ -265,6 +286,7 @@ window.addEventListener('message', ev => {
   store.set('lab.name', $('#name').value); tabName(); code.dispatchEvent(new Event('input'));
 });
 gutter(); renderParams(); compile(); loop();
+window.applyLabI18n = applyLabI18n; applyLabI18n();
 </script>
 </body>
 </html>

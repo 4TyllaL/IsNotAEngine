@@ -113,7 +113,7 @@ impl WallpaperManager {
                 }
                 self.monitors.insert(monitor_id, wp);
             }
-            return Err(windows::core::Error::new(windows::Win32::Foundation::E_FAIL, format!("não foi possível carregar {spec}")));
+            return Err(windows::core::Error::new(windows::Win32::Foundation::E_FAIL, crate::i18n::tf("rs.err_load", &[("spec", spec)])));
         };
         self.specs.insert(monitor_id, spec.to_string());
         if let Some(o) = self.param_overrides.get(spec) {

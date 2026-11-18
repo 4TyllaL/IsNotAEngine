@@ -29,7 +29,7 @@ pub fn set_code(code: &str) -> Result<(), String> {
     LAB.with(|cell| {
         let mut slot = cell.borrow_mut();
         if slot.is_none() {
-            *slot = Some(OffscreenRenderer::new().map_err(|e| format!("renderizador indisponível: {e}"))?);
+            *slot = Some(OffscreenRenderer::new().map_err(|e| crate::i18n::tf("rs.err_renderer", &[("error", &e.to_string())]))?);
         }
         let r = slot.as_mut().unwrap();
         // Compila sob outra chave: se falhar, a prévia anterior continua intacta.
@@ -66,10 +66,10 @@ pub fn save_dir() -> PathBuf {
 /// Lê um shader salvo (`.hlsl`) de dentro de `dir` para abrir no Lab. Recusa qualquer caminho fora
 /// da pasta, outras extensões e arquivos maiores que o limite do contrato.
 pub fn read_saved_in(dir: &Path, file: &str) -> Result<String, String> {
-    let root = dir.canonicalize().map_err(|_| "pasta de wallpapers indisponível".to_string())?;
-    let path = Path::new(file).canonicalize().map_err(|_| "arquivo não encontrado".to_string())?;
+    let root = dir.canonicalize().map_err(|_| crate::i18n::t("rs.err_lab_folder"))?;
+    let path = Path::new(file).canonicalize().map_err(|_| crate::i18n::t("rs.err_file_not_found"))?;
     if !path.starts_with(&root) || !path.extension().is_some_and(|e| e.eq_ignore_ascii_case("hlsl")) {
-        return Err("só shaders .hlsl salvos pelo app podem ser abertos".into());
+        return Err(crate::i18n::t("rs.err_lab_only_hlsl"));
     }
     let meta = std::fs::metadata(&path).map_err(|e| e.to_string())?;
     if meta.len() as usize > MAX_SOURCE {

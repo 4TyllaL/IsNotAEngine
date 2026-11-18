@@ -300,6 +300,45 @@ pub fn missing_keys(source: &Messages, have: &Messages) -> Vec<String> {
     source.keys().filter(|k| !have.contains_key(*k)).cloned().collect()
 }
 
+// ---------------------------------------------------------------------------- tradutor do motor (Rust)
+
+/// Textos do idioma ativo para o que o motor mostra ao usuário (menu da bandeja, mensagens de erro enviadas ao Studio).
+/// Antes de `set_active` (e nos testes) vale o `pt-BR`, a fonte: o comportamento é determinístico.
+static ACTIVE: std::sync::RwLock<Option<Messages>> = std::sync::RwLock::new(None);
+
+/// Fonte (`pt-BR`) lida uma vez: reserva quando o idioma ativo não tem a chave.
+fn source_messages() -> &'static Messages {
+    static SOURCE: std::sync::OnceLock<Messages> = std::sync::OnceLock::new();
+    SOURCE.get_or_init(|| builtin(SOURCE_LOCALE).unwrap_or_default())
+}
+
+/// Passa a usar o idioma de `pref` (`auto` ou uma etiqueta) nos textos do motor.
+pub fn set_active(pref: &str) {
+    let dir = user_dir();
+    let locale = resolve(pref, &system_locale(), &dir);
+    let messages = messages_for(&locale, &dir);
+    *ACTIVE.write().unwrap_or_else(|e| e.into_inner()) = Some(messages);
+}
+
+/// Texto da chave no idioma ativo (reserva: pt-BR; sem nada: a própria chave).
+pub fn t(key: &str) -> String {
+    if let Some(m) = ACTIVE.read().unwrap_or_else(|e| e.into_inner()).as_ref()
+        && let Some(s) = m.get(key)
+    {
+        return s.clone();
+    }
+    source_messages().get(key).cloned().unwrap_or_else(|| key.to_string())
+}
+
+/// Como [`t`], trocando cada `{nome}` pelo valor de `vars`.
+pub fn tf(key: &str, vars: &[(&str, &str)]) -> String {
+    fill(&t(key), vars)
+}
+
+fn fill(text: &str, vars: &[(&str, &str)]) -> String {
+    vars.iter().fold(text.to_string(), |s, (k, v)| s.replace(&format!("{{{k}}}"), v))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -324,9 +363,9 @@ mod tests {
 
     /// Chaves citadas no `studio.html` (atributos `data-i18n*="..."` e literais `'toast.x'`/`'lang.x'`).
     fn keys_used_by_studio() -> BTreeSet<String> {
-        let html = include_str!("studio/studio.html");
+        let html = format!("{}{}", include_str!("studio/studio.html"), include_str!("studio/lab.html"));
         let mut keys = BTreeSet::new();
-        let mut rest = html;
+        let mut rest = html.as_str();
         while let Some(i) = rest.find("data-i18n") {
             rest = &rest[i + 9..];
             if let Some(q) = rest.find("=\"") {
@@ -339,8 +378,8 @@ mod tests {
                 }
             }
         }
-        for prefix in ["'toast.", "'lang.", "'ui.", "'tour.", "'tr."] {
-            let mut rest = html;
+        for prefix in ["'toast.", "'lang.", "'ui.", "'tour.", "'tr.", "'labui."] {
+            let mut rest = html.as_str();
             while let Some(i) = rest.find(prefix) {
                 let after = &rest[i + 1..];
                 let end = after.find('\'').unwrap_or(0);
@@ -358,8 +397,48 @@ mod tests {
         assert!(used.len() > 100, "extração falhou: só {} chaves", used.len());
         let missing: Vec<_> = used.iter().filter(|k| !pt.contains_key(*k)).collect();
         assert!(missing.is_empty(), "chaves do Studio sem texto no catálogo: {missing:?}");
-        let unused: Vec<_> = pt.keys().filter(|k| !used.contains(*k)).collect();
+        // As chaves `rs.*` são do motor (Rust), conferidas por outro teste.
+        let unused: Vec<_> = pt.keys().filter(|k| !used.contains(*k) && !k.starts_with("rs.")).collect();
         assert!(unused.is_empty(), "chaves no catálogo que o Studio não usa: {unused:?}");
+    }
+
+    #[test]
+    fn every_engine_text_key_used_in_rust_exists_and_none_is_unused() {
+        fn scan(dir: &std::path::Path, keys: &mut BTreeSet<String>) {
+            let needle = format!("\"{}.", "rs");
+            for e in std::fs::read_dir(dir).unwrap().flatten() {
+                let path = e.path();
+                if path.is_dir() {
+                    scan(&path, keys);
+                } else if path.extension().is_some_and(|x| x == "rs") && !path.ends_with("i18n.rs") {
+                    let text = std::fs::read_to_string(&path).unwrap();
+                    let mut rest = text.as_str();
+                    while let Some(i) = rest.find(&needle) {
+                        let after = &rest[i + 1..];
+                        let end = after.find('"').unwrap_or(0);
+                        keys.insert(after[..end].to_string());
+                        rest = &after[end..];
+                    }
+                }
+            }
+        }
+        let mut used = BTreeSet::new();
+        scan(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src"), &mut used);
+        assert!(used.len() > 20, "extração falhou: só {} chaves", used.len());
+        let pt = builtin("pt-BR").unwrap();
+        let missing: Vec<_> = used.iter().filter(|k| !pt.contains_key(*k)).collect();
+        assert!(missing.is_empty(), "chaves do motor sem texto no catálogo: {missing:?}");
+        let unused: Vec<_> = pt.keys().filter(|k| k.starts_with("rs.") && !used.contains(*k)).collect();
+        assert!(unused.is_empty(), "chaves rs.* que o motor não usa: {unused:?}");
+    }
+
+    #[test]
+    fn engine_text_lookup_falls_back_to_the_source_and_fills_placeholders() {
+        // Sem `set_active` (é o caso dos testes) vale o pt-BR; chave desconhecida devolve a própria chave.
+        assert_eq!(t("chave.que.nao.existe"), "chave.que.nao.existe");
+        assert_eq!(fill("Não consegui ler: {error} ({code})", &[("error", "boom"), ("code", "5")]), "Não consegui ler: boom (5)");
+        assert_eq!(fill("sem marcador", &[("x", "y")]), "sem marcador");
+        assert_eq!(fill("{a}{a}", &[("a", "1")]), "11");
     }
 
     #[test]

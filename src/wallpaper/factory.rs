@@ -97,7 +97,7 @@ pub fn list_in(dirs: &[PathBuf]) -> Vec<FactoryVideo> {
             out.push(FactoryVideo {
                 title: clean(meta.title, 60).unwrap_or_else(|| pretty(name)),
                 category: clean(meta.category, 30).unwrap_or_else(|| "Ambient".into()),
-                description: clean(meta.description, 300).unwrap_or_else(|| "Vídeo em loop.".into()),
+                description: clean(meta.description, 300).unwrap_or_else(|| crate::i18n::t("rs.video_loop_desc")),
                 file: path.to_string_lossy().into_owned(),
                 id,
             });

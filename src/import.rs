@@ -102,10 +102,10 @@ pub fn list_imported(dir: &Path) -> Vec<ImportedItem> {
 /// Caminho canônico de `file` se (e só se) estiver ESTRITAMENTE dentro de `dir` (nunca a própria pasta,
 /// nunca fora dela, nem por `..` ou atalho).
 pub fn resolve_inside(dir: &Path, file: &str) -> Result<PathBuf, String> {
-    let root = dir.canonicalize().map_err(|_| "a pasta de wallpapers não existe".to_string())?;
-    let path = Path::new(file).canonicalize().map_err(|_| "o arquivo não existe mais".to_string())?;
+    let root = dir.canonicalize().map_err(|_| crate::i18n::t("rs.err_no_folder"))?;
+    let path = Path::new(file).canonicalize().map_err(|_| crate::i18n::t("rs.err_file_gone"))?;
     if path == root || !path.starts_with(&root) {
-        return Err("só dá para remover wallpapers da pasta de importados do app".into());
+        return Err(crate::i18n::t("rs.err_only_imported"));
     }
     Ok(path)
 }
@@ -129,7 +129,7 @@ pub fn recycle(path: &Path) -> io::Result<()> {
     // SAFETY: `from` vive durante a chamada e termina com dois nulos, como a API exige.
     let code = unsafe { SHFileOperationW(&mut op) };
     if code != 0 || op.fAnyOperationsAborted.as_bool() {
-        return Err(io::Error::other(format!("a Lixeira recusou (código {code})")));
+        return Err(io::Error::other(crate::i18n::tf("rs.err_trash_refused", &[("code", &code.to_string())])));
     }
     Ok(())
 }

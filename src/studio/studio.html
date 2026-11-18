@@ -1427,6 +1427,7 @@ function fillLangSel() {
   sel.value = config.language || 'auto';
 }
 const rt = (key, vars) => richNodes((I18N.messages || {})[key] ?? key, vars);
+window.getI18N = () => I18N;   // o Shader Lab (iframe do mesmo origin) lê o catálogo por aqui
 const numFmt = (n, o) => n.toLocaleString(I18N.locale || 'pt-BR', o);
 const plural = (n, one, many) => tr(n === 1 ? one : many, { n });
 const catLabel = c => c === 'Todos' ? tr('ui.all') : c === 'Importados' ? tr('ui.cat_imported') : c;
@@ -1435,7 +1436,8 @@ window.onI18n = b => {
   I18N = b; applyI18n(); fillLangSel();
   // Refaz o que o JS monta com texto (cada função tem seus próprios guardas; falha de uma não impede as outras).
   for (const f of [() => renderChips(), () => renderGrid(), () => renderMonitors(), () => renderMine(), () => renderStatus(), () => refreshApply(), () => aiRefreshProvider(), () => aiRefreshLimits(),
-    () => state.selected && renderTune(state.selected)]) { try { f(); } catch { /* tela ainda não montada */ } }
+    () => state.selected && renderTune(state.selected),
+    () => document.querySelector('#view-lab iframe')?.contentWindow?.applyLabI18n?.()]) { try { f(); } catch { /* tela ainda não montada */ } }
 };
 applyI18n();
 let monitors = INIT.monitors || [];

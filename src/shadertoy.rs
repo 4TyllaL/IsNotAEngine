@@ -721,20 +721,21 @@ pub fn file_stem(title: &str) -> String {
 
 pub fn convert(src: &str, title: &str) -> Result<Converted, String> {
     if src.len() > MAX_SOURCE_BYTES {
-        return Err(format!("Código grande demais ({} KiB; o limite é {} KiB).", src.len() / 1024, MAX_SOURCE_BYTES / 1024));
+        return Err(crate::i18n::tf("rs.st_too_big", &[("kib", &(src.len() / 1024).to_string()), ("limit", &(MAX_SOURCE_BYTES / 1024).to_string())]));
     }
     let toks = tokenize(src);
     let bad = scan_unsupported(&toks);
     if !bad.is_empty() {
         let channel = bad.iter().any(|b| b.starts_with("iChannel") || b.starts_with("texture") || b == "texelFetch");
-        let mut msg = format!("Recursos sem suporte: {}.", bad.join(", "));
+        let mut msg = crate::i18n::tf("rs.st_unsupported", &[("list", &bad.join(", "))]);
         if channel {
-            msg.push_str(" Texturas e buffers (iChannel) não são suportados; só shaders de passe único que não usam texturas.");
+            msg.push(' ');
+            msg.push_str(&crate::i18n::t("rs.st_channels"));
         }
         return Err(msg);
     }
     if !toks.iter().any(|t| t.is_id("mainImage")) {
-        return Err("Não encontrei `mainImage`. Cole o código da aba \"Image\" do Shadertoy.".into());
+        return Err(crate::i18n::t("rs.st_no_main"));
     }
 
     let toks = drop_glsl_only(toks);
@@ -748,7 +749,7 @@ pub fn convert(src: &str, title: &str) -> Result<Converted, String> {
 
     let mut warnings = Vec::new();
     if products > 0 {
-        warnings.push(format!("{products} produto(s) com matriz reescrito(s); confira se a rotação/transformação ficou certa."));
+        warnings.push(crate::i18n::tf("rs.st_products", &[("n", &products.to_string())]));
     }
 
     let title: String = title.chars().filter(|c| !c.is_control()).collect();
