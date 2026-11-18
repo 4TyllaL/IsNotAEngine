@@ -835,6 +835,11 @@
   .ai-row-inputs .search { width: 260px; }
   .modal { position: fixed; inset: 0; display: none; place-items: center; background: rgba(6,6,10,.7); backdrop-filter: blur(6px); z-index: 20; }
   .modal.open { display: grid; }
+  .tr-bar { height: 6px; border-radius: 6px; background: rgba(255,255,255,.08); overflow: hidden; }
+  .tr-bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #ff9a3d, #ff5d8f); transition: width .25s; }
+  .tr-offer { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); display: flex; gap: 10px; align-items: center; max-width: min(640px, 92vw); background: var(--panel-solid); border: 1px solid var(--line-2); border-radius: 14px; padding: 10px 14px; font-size: 13px; z-index: 25; box-shadow: 0 20px 40px -12px rgba(0,0,0,.7); }
+  .tr-offer[hidden] { display: none; }
+  .tr-offer .btn { padding: 5px 10px; font-size: 12px; }
   .modal-box { width: min(720px, 92vw); background: var(--panel-solid); border: 1px solid var(--line-2); border-radius: 22px; padding: 24px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 40px 100px -30px rgba(0,0,0,.9); }
   .modal-box h3 { margin: 0; font-size: 18px; }
   .modal-box .d { margin: 0; font-size: 12.5px; color: var(--muted); }
@@ -1149,6 +1154,7 @@
           <div class="group-title" data-i18n="dock.sistema">Sistema</div>
           <div class="group">
             <div class="row"><div><div class="t" data-i18n="dock.idioma">Idioma</div><div class="d" data-i18n="dock.idioma_desc">Idioma da interface. Outros idiomas podem ser traduzidos com a sua IA.</div></div><select class="search" id="langSel" aria-label="Idioma" data-i18n-aria="dock.idioma" style="max-width:150px"></select></div>
+            <div class="row"><div><div class="t" data-i18n="dock.tr_title">Traduzir a interface com a IA</div><div class="d" data-i18n="dock.tr_desc">Gera um pacote de idioma com a sua chave de API. Só os textos do app são enviados.</div></div><button class="btn" id="trOpen" style="padding:5px 10px;font-size:11.5px" data-i18n="dock.tr_open">Traduzir…</button></div>
             <div class="row"><div><div class="t" data-i18n="dock.wallpaper_na_tela_de_bloquei">Wallpaper na tela de bloqueio</div><div class="d" data-i18n="dock.usa_um_quadro_estatico_do_wa">Usa um quadro estático do wallpaper atual.</div></div>
               <label class="switch"><input type="checkbox" id="lockscreen"><span></span></label></div>
             <div class="row"><div><div class="t" data-i18n="dock.iniciar_com_o_windows">Iniciar com o Windows</div><div class="d" data-i18n="dock.abre_o_motor_ao_fazer_login">Abre o motor ao fazer login.</div></div>
@@ -1259,6 +1265,26 @@
       <button class="btn primary" id="impOk" data-i18n="imp.importar_e_aplicar">Importar e aplicar</button>
     </div>
   </div>
+</div>
+<div class="modal" id="trModal" role="dialog" aria-modal="true" aria-labelledby="trTitle">
+  <div class="modal-box">
+    <h3 id="trTitle" data-i18n="tr.title">Traduzir o Studio com a sua IA</h3>
+    <p class="d" data-i18n="tr.intro">A IA do provedor que você cadastrou traduz os textos do Studio e o resultado fica salvo neste computador. Só os textos do app são enviados, nada seu. Ela pode errar: o que faltar continua em inglês.</p>
+    <select class="search" id="trLang" style="width:100%" aria-label="Idioma" data-i18n-aria="dock.idioma"></select>
+    <input class="search" id="trCustom" placeholder="Código do idioma, ex.: fi-FI" data-i18n-placeholder="tr.custom_ph" spellcheck="false" maxlength="35" hidden style="width:100%">
+    <p class="d" id="trInfo"></p>
+    <div class="tr-bar" id="trBar" hidden><i></i></div>
+    <p class="d" id="trStatus" aria-live="polite"></p>
+    <div class="actions">
+      <button class="btn" id="trCancel" data-i18n="imp.cancelar">Cancelar</button>
+      <button class="btn primary" id="trGo" disabled data-i18n="tr.start">Traduzir</button>
+    </div>
+  </div>
+</div>
+<div class="tr-offer" id="trOffer" hidden role="status">
+  <span id="trOfferText"></span>
+  <button class="btn primary" id="trOfferYes" data-i18n="tr.offer_yes">Traduzir</button>
+  <button class="btn" id="trOfferNo" data-i18n="aiwiz.agora_nao">Agora não</button>
 </div>
 <div class="modal" id="stModal">
   <div class="modal-box">
@@ -2926,10 +2952,120 @@ function aiSaved(ev) {
   card.appendChild(act);
   aiAdd(card);
 }
+/* ---------- Traduzir a interface com a IA do usuário ----------
+ * O motor (Rust) faz o trabalho e valida cada texto; aqui só se escolhe o idioma, mostra a estimativa e o progresso.
+ * O resultado é um pacote de idioma salvo no computador, e o Studio passa a usá-lo na hora. */
+const TR_COMMON = ['es-ES', 'es-MX', 'fr-FR', 'de-DE', 'it-IT', 'pt-PT', 'ja-JP', 'ko-KR', 'zh-CN', 'zh-TW', 'ru-RU', 'pl-PL', 'tr-TR', 'nl-NL', 'sv-SE', 'uk-UA', 'cs-CZ', 'id-ID', 'vi-VN', 'th-TH', 'hi-IN', 'ar-SA', 'en-GB'];
+const trModal = $('#trModal');
+const trState = { running: false };
+const TR_TAG = /^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/;
+const trLocale = () => ($('#trLang').value === '__other' ? $('#trCustom').value.trim() : $('#trLang').value).replace('_', '-');
+/* Provedor e modelo: os do Criar com IA se tiverem chave; senão o primeiro provedor que tenha. */
+function trPick() {
+  const order = [aiCfg.provider, ...['claude', 'gemini', 'openrouter'].filter(p => p !== aiCfg.provider)];
+  const p = order.find(x => ai.keys[x]);
+  return p ? { provider: p, model: aiCfg.models[p] || AI_DEFAULT_MODEL[p] || '' } : null;
+}
+function trRefreshInfo() {
+  $('#trGo').disabled = true; $('#trInfo').textContent = '';
+  if (trState.running) return;
+  if (!trPick()) { $('#trInfo').textContent = tr('ui.tr_no_key'); return; }
+  const loc = trLocale();
+  if (TR_TAG.test(loc)) send({ action: 'ai_translate_info', locale: loc });
+}
+function openTrModal(preset) {
+  const sys = I18N.needs_translation ? I18N.system : null;
+  const have = new Set([...(I18N.builtin || [])]);
+  const tags = [...new Set([...(sys ? [sys] : []), ...TR_COMMON])].filter(x => !have.has(x));
+  const sel = $('#trLang');
+  sel.replaceChildren(...[...tags.map(x => [x, langName(x) + ' (' + x + ')']), ['__other', tr('tr.other')]].map(([v, label]) => {
+    const o = document.createElement('option'); o.value = v; o.textContent = label; return o;
+  }));
+  sel.value = tags.includes(preset) ? preset : tags[0];
+  $('#trCustom').hidden = true; $('#trCustom').value = '';
+  $('#trBar').hidden = true; $('#trStatus').textContent = '';
+  trSetBusy(false);
+  trModal.classList.add('open');
+  send({ action: 'ai_status' });
+  trRefreshInfo();
+  sel.focus();
+}
+function trSetBusy(on) {
+  trState.running = on;
+  $('#trLang').disabled = on; $('#trCustom').disabled = on;
+  $('#trGo').disabled = on || $('#trGo').disabled;
+  $('#trCancel').textContent = on ? tr('ai.cancelar') : tr('imp.cancelar');
+}
+function trProgress(done, total) {
+  $('#trBar').hidden = false;
+  $('#trBar i').style.width = (total ? Math.round(100 * done / total) : 0) + '%';
+  $('#trStatus').textContent = tr('ui.tr_running', { done, total });
+}
+function onTrEvent(ev) {
+  const st = $('#trStatus');
+  switch (ev.type) {
+    case 'tr_info': {
+      if (!trModal.classList.contains('open') || trState.running) break;
+      const pick = trPick();
+      $('#trInfo').textContent = ev.missing
+        ? tr('ui.tr_info', { missing: ev.missing, total: ev.total, tokens: aiK(ev.tokens) }) + (pick ? ' ' + tr('ui.tr_via', { provider: AI_NAME[pick.provider], model: pick.model || '—' }) : '')
+        : tr('ui.tr_nothing');
+      $('#trGo').disabled = !ev.missing || !pick;
+      break;
+    }
+    case 'tr_started': trSetBusy(true); trProgress(0, ev.total); break;
+    case 'tr_progress': trProgress(ev.done, ev.total); break;
+    case 'tr_done': {
+      trSetBusy(false); $('#trGo').disabled = true; $('#trBar').hidden = true;
+      const lang = langName(ev.locale), n = ev.translated;
+      if (ev.error === 'cancelled') st.textContent = tr('ui.tr_cancelled');
+      else if (ev.error) st.textContent = n ? tr('ui.tr_failed_kept', { error: ev.error, n }) : tr('ui.tr_failed', { error: ev.error });
+      else st.textContent = ev.missing ? tr('ui.tr_partial', { n, missing: ev.missing, lang }) : tr('ui.tr_done', { n, lang });
+      // Há pacote novo: o Studio passa a usá-lo agora (o motor guarda a escolha e manda o catálogo).
+      if (ev.saved && n) { config.language = ev.locale; send({ action: 'set_language', value: ev.locale }); }
+      break;
+    }
+    case 'tr_error':
+      trSetBusy(false); $('#trBar').hidden = true;
+      st.textContent = tr('ui.tr_failed', { error: ev.message });
+      break;
+  }
+}
+let trOffered = false;
+/* Oferece traduzir quando o idioma do Windows não tem tradução e já existe uma chave de IA (uma vez por idioma). */
+function maybeOfferTranslation() {
+  if (trOffered || !I18N.needs_translation || !trPick()) return;
+  let dismissed = false;
+  try { dismissed = localStorage.getItem('inae.tr.dismissed.' + I18N.system) === '1'; } catch { /* sem armazenamento: oferece mesmo assim */ }
+  if (dismissed) return;
+  trOffered = true;
+  $('#trOfferText').textContent = tr('ui.tr_offer', { lang: langName(I18N.system) });
+  $('#trOffer').hidden = false;
+}
+$('#trOpen').onclick = () => openTrModal();
+$('#trLang').onchange = () => { $('#trCustom').hidden = $('#trLang').value !== '__other'; trRefreshInfo(); };
+$('#trCustom').onchange = trRefreshInfo;
+$('#trCancel').onclick = () => { if (trState.running) send({ action: 'ai_cancel' }); else trModal.classList.remove('open'); };
+$('#trGo').onclick = () => {
+  const pick = trPick(), locale = trLocale();
+  if (!pick || !TR_TAG.test(locale)) return;
+  $('#trStatus').textContent = ''; $('#trGo').disabled = true;
+  send({ action: 'ai_translate', provider: pick.provider, model: pick.model, locale });
+};
+$('#trOfferYes').onclick = () => { $('#trOffer').hidden = true; openTrModal(I18N.system); };
+$('#trOfferNo').onclick = () => {
+  $('#trOffer').hidden = true;
+  try { localStorage.setItem('inae.tr.dismissed.' + I18N.system, '1'); } catch { /* sem armazenamento: só some desta vez */ }
+};
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && trModal.classList.contains('open') && !trState.running) trModal.classList.remove('open'); });
+send({ action: 'ai_status' });
+
 window.onAiEvent = ev => {
+  if (ev.type && ev.type.startsWith('tr_')) return onTrEvent(ev);
   switch (ev.type) {
     case 'keys':
       ai.keys = ev.keys || {}; ai.keysKnown = true; aiRefreshKey();
+      maybeOfferTranslation(); if (trModal.classList.contains('open')) trRefreshInfo();
       if (wiz.saving) {
         wiz.saving = false;
         if (ai.keys[wiz.provider]) { wiz.step = 3; wizRender(); }

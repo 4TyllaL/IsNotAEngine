@@ -9,6 +9,7 @@ pub mod agent;
 pub mod http;
 pub mod keys;
 pub mod provider;
+pub mod translate;
 
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
@@ -246,6 +247,28 @@ fn end_json(end: &End) -> (&'static str, String) {
 /// Envia um evento ao Studio. Quem chama decide como (normalmente `StudioHandle::post_script`).
 pub type Emit = Arc<dyn Fn(Value) + Send + Sync>;
 
+/// O que traduzir: idioma normalizado, catálogos de fonte (pt-BR) e de referência (en-US) e as chaves que faltam.
+struct TranslatePlan {
+    locale: String,
+    source: crate::i18n::Messages,
+    english: crate::i18n::Messages,
+    todo: Vec<String>,
+}
+
+impl TranslatePlan {
+    fn new(locale: &str, dir: &std::path::Path) -> Result<Self, String> {
+        let locale = crate::i18n::normalize_locale(locale).ok_or("That is not a valid language tag (for example: es-ES, ja-JP).")?;
+        if crate::i18n::builtin_locales().contains(&locale.as_str()) {
+            return Err(format!("{locale} is already built in."));
+        }
+        let source = crate::i18n::builtin(crate::i18n::SOURCE_LOCALE).ok_or("The source catalog is missing.")?;
+        let english = crate::i18n::builtin(crate::i18n::FALLBACK_LOCALE).unwrap_or_default();
+        let have = crate::i18n::load_user_pack(dir, &locale).unwrap_or_default();
+        let todo = crate::i18n::missing_keys(&source, &have);
+        Ok(Self { locale, source, english, todo })
+    }
+}
+
 #[derive(Clone, Default)]
 pub struct Hub {
     history: Arc<Mutex<Vec<Msg>>>,
@@ -372,6 +395,71 @@ impl Hub {
         if let Err(e) = spawned {
             self.running.store(false, Ordering::SeqCst);
             return Err(format!("could not start the generation thread: {e}"));
+        }
+        Ok(())
+    }
+
+    /// O que falta traduzir para `locale` e uma estimativa de tokens, para o usuário decidir antes de gastar.
+    pub fn translate_info(locale: &str, dir: &std::path::Path) -> Result<Value, String> {
+        let plan = TranslatePlan::new(locale, dir)?;
+        Ok(json!({
+            "type": "tr_info", "locale": plan.locale, "missing": plan.todo.len(), "total": plan.source.len(),
+            "tokens": translate::estimate_tokens(&plan.locale, &plan.todo, &plan.source, &plan.english),
+            "keys": Self::key_status(),
+        }))
+    }
+
+    /// Valida e dispara a tradução da interface numa thread (usa a chave do usuário; resposta por `emit`).
+    pub fn translate(&self, req: translate::Request, emit: Emit) -> Result<(), String> {
+        let dir = crate::i18n::user_dir();
+        let model = req.model.trim().to_string();
+        if model.is_empty() {
+            return Err("Choose a model first (use \"Refresh models\" in the AI settings).".into());
+        }
+        let plan = TranslatePlan::new(&req.locale, &dir)?;
+        if plan.todo.is_empty() {
+            return Err("Nothing to translate: this language is already complete.".into());
+        }
+        let api_key = keys::load(req.kind.id()).ok_or_else(|| format!("Save your {} API key first.", req.kind.title()))?;
+        if self.running.swap(true, Ordering::SeqCst) {
+            return Err("The AI is already busy with another job.".into());
+        }
+        self.cancel.store(false, Ordering::SeqCst);
+        let cfg = Config { kind: req.kind, model, api_key, vision: false, base_url: None };
+        self.spawn_translate(cfg, plan, dir, emit)
+    }
+
+    /// Roda a tradução numa thread (o hub já deve estar marcado como ocupado). O que for aceito é gravado como pacote do
+    /// usuário mesmo que o trabalho pare no meio (erro, cancelamento): não se perde o que já foi pago.
+    fn spawn_translate(&self, cfg: Config, plan: TranslatePlan, dir: std::path::PathBuf, emit: Emit) -> Result<(), String> {
+        let (hub, cancel) = (self.clone(), self.cancel.clone());
+        let spawned = std::thread::Builder::new().name("i18n-translate".into()).spawn(move || {
+            let TranslatePlan { locale, source, english, todo } = plan;
+            emit(json!({"type": "tr_started", "locale": locale, "total": todo.len()}));
+            let backend = HttpBackend { cfg, cancel: cancel.clone() };
+            let out = translate::run(&backend, &locale, &source, &english, todo, &cancel, &mut |done, total| {
+                emit(json!({"type": "tr_progress", "done": done, "total": total}));
+            });
+            let mut error = out.error.clone();
+            let mut saved = false;
+            if !out.translated.is_empty() {
+                let mut merged = crate::i18n::load_user_pack(&dir, &locale).unwrap_or_default();
+                merged.extend(out.translated.clone());
+                match crate::i18n::save_user_pack(&dir, &locale, &merged) {
+                    Ok(()) => saved = true,
+                    Err(e) => error = Some(format!("could not save the language pack: {e}")),
+                }
+            }
+            emit(json!({
+                "type": "tr_done", "locale": locale, "translated": out.translated.len(), "missing": out.missing.len(),
+                "saved": saved, "error": error, "problems": out.problems, "calls": out.calls,
+                "usage": {"input": out.usage.input, "output": out.usage.output, "cached": out.usage.cached},
+            }));
+            hub.running.store(false, Ordering::SeqCst);
+        });
+        if let Err(e) = spawned {
+            self.running.store(false, Ordering::SeqCst);
+            return Err(format!("could not start the translation thread: {e}"));
         }
         Ok(())
     }
@@ -547,6 +635,66 @@ mod tests {
     }
 
     const OK_GLSL: &str = "void mainImage(out vec4 O, in vec2 U){ vec2 uv = U / iResolution.xy; O = vec4(uv, 0.5 + 0.5 * sin(iTime), 1.); }";
+
+    #[test]
+    fn translation_runs_over_http_saves_the_pack_and_reports_progress() {
+        let pt = crate::i18n::builtin("pt-BR").unwrap();
+        let keys: Vec<String> = pt.keys().take(3).cloned().collect();
+        let reply: serde_json::Map<String, Value> = keys.iter().map(|k| (k.clone(), json!(format!("{} ·", pt[k])))).collect();
+        let (base, bodies) = claude_mock(vec![json!({
+            "content": [{"type": "text", "text": Value::Object(reply).to_string()}],
+            "stop_reason": "end_turn", "usage": {"input_tokens": 500, "output_tokens": 120}
+        })]);
+        let events = Arc::new(Mutex::new(Vec::<Value>::new()));
+        let sink = events.clone();
+        let emit: Emit = Arc::new(move |e| sink.lock().unwrap().push(e));
+
+        let dir = temp_dir("translate");
+        let hub = Hub::default();
+        hub.running.store(true, Ordering::SeqCst);
+        let cfg = Config { kind: Kind::Claude, model: "m".into(), api_key: "SEGREDO".into(), vision: false, base_url: Some(base) };
+        let pick = |m: &crate::i18n::Messages| -> crate::i18n::Messages { keys.iter().map(|k| (k.clone(), m[k].clone())).collect() };
+        let plan = TranslatePlan { locale: "de-DE".into(), source: pick(&pt), english: pick(&crate::i18n::builtin("en-US").unwrap()), todo: keys.clone() };
+        hub.spawn_translate(cfg, plan, dir.clone(), emit).expect("thread");
+
+        let started = std::time::Instant::now();
+        while !events.lock().unwrap().iter().any(|e| e["type"] == "tr_done") {
+            assert!(started.elapsed().as_secs() < 30, "a tradução não terminou");
+            std::thread::sleep(std::time::Duration::from_millis(20));
+        }
+        let events = events.lock().unwrap().clone();
+        let types: Vec<&str> = events.iter().map(|e| e["type"].as_str().unwrap()).collect();
+        assert_eq!(types, ["tr_started", "tr_progress", "tr_done"]);
+        let done = events.last().unwrap();
+        assert_eq!((done["translated"].as_u64(), done["missing"].as_u64(), done["saved"].as_bool()), (Some(3), Some(0), Some(true)));
+        assert!(done["error"].is_null());
+        assert_eq!(done["usage"]["input"], 500);
+        assert_eq!(crate::i18n::load_user_pack(&dir, "de-DE").map(|m| m.len()), Some(3), "pacote gravado e relido");
+
+        let bodies = bodies.lock().unwrap();
+        assert!(bodies[0].get("tools").is_none(), "tradução não manda ferramentas");
+        assert!(bodies[0]["system"].as_str().unwrap().contains("de-DE"));
+        assert!(bodies[0]["messages"][0]["content"][0]["text"].as_str().unwrap().contains(&keys[0]));
+        assert!(!hub.is_running(), "o hub volta a ficar livre");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn translate_info_counts_what_is_missing_and_refuses_builtin_or_invalid_languages() {
+        let dir = temp_dir("tr_info");
+        let info = Hub::translate_info("ja_jp", &dir).unwrap();
+        assert_eq!(info["locale"], "ja-JP");
+        assert_eq!(info["missing"], info["total"], "sem pacote, falta tudo");
+        assert!(info["tokens"].as_u64().unwrap() > 1000);
+        assert!(Hub::translate_info("en-US", &dir).is_err(), "inglês já é embutido");
+        assert!(Hub::translate_info("../x", &dir).is_err());
+        // com um pacote parcial, só o que falta entra na conta
+        let pt = crate::i18n::builtin("pt-BR").unwrap();
+        let one: crate::i18n::Messages = pt.iter().take(1).map(|(k, v)| (k.clone(), v.clone())).collect();
+        crate::i18n::save_user_pack(&dir, "ja-JP", &one).unwrap();
+        assert_eq!(Hub::translate_info("ja-JP", &dir).unwrap()["missing"].as_u64(), Some(pt.len() as u64 - 1));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 
     fn temp_dir(name: &str) -> std::path::PathBuf {
         let d = std::env::temp_dir().join(format!("inae_ai_{name}_{}", std::process::id()));

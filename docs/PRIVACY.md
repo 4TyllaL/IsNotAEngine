@@ -18,6 +18,9 @@ O IsNotAEngine **não coleta, não envia e não vende dados pessoais**. Não há
 ## Rede
 O app só usa a internet no recurso **opcional "Criar com IA"**: o texto que você escreve é enviado ao provedor que você escolheu
 (Anthropic, Google ou OpenRouter), com a **sua** chave, para gerar um wallpaper. Esse envio segue a política do provedor.
+O recurso **opcional "Traduzir a interface com a IA"** (Ajustes › Sistema) usa o mesmo provedor e a mesma chave, só quando você
+confirma: envia ao provedor os **textos do próprio app** (nomes de botões, mensagens), em português e inglês, para gerar um
+pacote de idioma salvo no seu computador. Nada seu vai junto (nem wallpapers, nem arquivos, nem configurações).
 Wallpapers web rodam sem acesso à internet.
 
 ## Crianças

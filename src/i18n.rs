@@ -131,7 +131,6 @@ pub fn load_user_pack(dir: &Path, locale: &str) -> Option<Messages> {
 }
 
 /// Grava um pacote de tradução (já validado) para `locale`. Escrita atômica.
-#[allow(dead_code)] // Usado pela tradução com a IA do usuário (próxima etapa); já coberto por testes.
 pub fn save_user_pack(dir: &Path, locale: &str, messages: &Messages) -> Result<(), String> {
     let locale = normalize_locale(locale).ok_or("idioma inválido")?;
     std::fs::create_dir_all(dir).map_err(|e| format!("pasta: {e}"))?;
@@ -297,7 +296,6 @@ pub fn validate_translation(source: &Messages, candidate: &Messages) -> (Message
 }
 
 /// Chaves da fonte que ainda não têm tradução em `have` (o que falta pedir à IA).
-#[allow(dead_code)] // Usado pela tradução com a IA do usuário (próxima etapa); já coberto por testes.
 pub fn missing_keys(source: &Messages, have: &Messages) -> Vec<String> {
     source.keys().filter(|k| !have.contains_key(*k)).cloned().collect()
 }
@@ -341,7 +339,7 @@ mod tests {
                 }
             }
         }
-        for prefix in ["'toast.", "'lang.", "'ui.", "'tour."] {
+        for prefix in ["'toast.", "'lang.", "'ui.", "'tour.", "'tr."] {
             let mut rest = html;
             while let Some(i) = rest.find(prefix) {
                 let after = &rest[i + 1..];

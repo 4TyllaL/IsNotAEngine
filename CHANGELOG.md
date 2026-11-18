@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Tradução automática da interface com a IA do usuário (mesma chave do Criar com IA): gera um pacote de idioma só com os textos do app, valida cada texto, mostra estimativa de tokens antes de confirmar e permite cancelar. Veja `docs/i18n.md` e `docs/PRIVACY.md`.
 - Idiomas da interface: base de i18n com português (fonte) e inglês, seletor em Ajustes (`Automático` segue o Windows), troca sem recarregar e pacotes de tradução do usuário em `%LOCALAPPDATA%\IsNotAEngine\i18n\`, validados antes de uso. Veja `docs/i18n.md`.
 
 ## 1.0.0 — 2026-10-16

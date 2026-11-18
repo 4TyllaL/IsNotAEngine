@@ -161,6 +161,12 @@ pub fn build_request(cfg: &Config, system: &str, history: &[Msg], tools: &[ToolD
         Kind::Gemini => gemini_request(cfg, system, history, tools),
         Kind::OpenRouter => openrouter_request(cfg, system, history, tools),
     };
+    // Sem ferramentas (por exemplo, a tradução da interface) o campo é omitido: nem todo provedor aceita lista vazia.
+    if tools.is_empty()
+        && let Some(obj) = req.body.as_object_mut()
+    {
+        obj.remove("tools");
+    }
     if let Some(base) = &cfg.base_url {
         req.url = req.url.replacen(cfg.kind.origin(), base.trim_end_matches('/'), 1);
     }
@@ -537,6 +543,18 @@ mod tests {
                 is_error: false,
             }]),
         ]
+    }
+
+    #[test]
+    fn requests_without_tools_omit_the_tools_field_for_every_provider() {
+        for kind in Kind::ALL {
+            let c = cfg(kind, false);
+            let body = build_request(&c, "S", &[Msg::User(vec![Part::Text("oi".into())])], &[]).body;
+            assert!(body.get("tools").is_none(), "{kind:?} não deve mandar `tools` vazio");
+            let tool = ToolDef { name: "t".into(), description: "d".into(), schema: json!({"type": "object", "properties": {}}) };
+            let with = build_request(&c, "S", &[Msg::User(vec![Part::Text("oi".into())])], &[tool]).body;
+            assert!(with.get("tools").is_some(), "{kind:?} com ferramenta continua mandando `tools`");
+        }
     }
 
     #[test]

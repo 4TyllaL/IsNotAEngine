@@ -1603,6 +1603,25 @@ impl Engine {
                 let _ = self.config.save();
                 emit(json!({"type": "limits", "max_steps": self.config.ai.max_steps, "max_total_tokens": self.config.ai.max_total_tokens}));
             }
+            // Tradução da interface com a IA do usuário: primeiro a estimativa, depois o trabalho em si.
+            "ai_translate_info" => {
+                let locale = msg.get("locale").and_then(|l| l.as_str()).unwrap_or("");
+                match Hub::translate_info(locale, &crate::i18n::user_dir()) {
+                    Ok(info) => emit(info),
+                    Err(message) => emit(json!({"type": "tr_error", "message": message})),
+                }
+            }
+            "ai_translate" => {
+                let Some(kind) = kind else {
+                    emit(json!({"type": "tr_error", "message": "Unknown provider."}));
+                    return;
+                };
+                let model = msg.get("model").and_then(|m| m.as_str()).unwrap_or("").to_string();
+                let locale = msg.get("locale").and_then(|l| l.as_str()).unwrap_or("").to_string();
+                if let Err(message) = self.ai.translate(crate::ai::translate::Request { kind, model, locale }, emit.clone()) {
+                    emit(json!({"type": "tr_error", "message": message}));
+                }
+            }
             "ai_new" => {
                 self.ai.reset();
                 emit(json!({"type": "reset"}));
