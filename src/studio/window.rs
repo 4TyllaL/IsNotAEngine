@@ -130,6 +130,10 @@ pub struct StudioCallbacks {
     pub on_tour_done: Box<dyn Fn(bool) + Send + Sync>,
     /// Idioma escolhido nos Ajustes (`auto` ou etiqueta como `pt-BR`).
     pub on_language_change: Box<dyn Fn(String) + Send + Sync>,
+    /// Regras por aplicativo (o motor valida e normaliza a lista).
+    pub on_app_rules_change: Box<dyn Fn(crate::config::AppRulesConfig) + Send + Sync>,
+    /// Pede os aplicativos com janela aberta (resposta em `window.onAppCandidates`).
+    pub on_list_apps: Box<dyn Fn() + Send + Sync>,
     pub on_show_console: Box<dyn Fn(bool) + Send + Sync>,
     pub on_performance_mode: Box<dyn Fn(crate::config::PerformanceMode) + Send + Sync>,
 }
@@ -793,6 +797,11 @@ fn handle_ipc_message(req: &str, cbs: &Arc<StudioCallbacks>, hwnd: HWND) {
                     let val = v.get("value").and_then(|val| val.as_bool()).unwrap_or(true);
                     (cbs.on_tour_done)(val);
                 }
+                "set_app_rules" => match v.get("value").and_then(|val| serde_json::from_value(val.clone()).ok()) {
+                    Some(cfg) => (cbs.on_app_rules_change)(cfg),
+                    None => error!("set_app_rules com valor inválido"),
+                },
+                "list_apps" => (cbs.on_list_apps)(),
                 "set_language" => {
                     // O motor valida e normaliza; aqui só se limita o tamanho para não carregar lixo.
                     if let Some(lang) = v.get("value").and_then(|val| val.as_str()).filter(|s| s.len() <= 35) {
@@ -1345,6 +1354,8 @@ mod tests {
             on_start_screensaver: Box::new(|| {}),
             on_tour_done: Box::new(|_| {}),
             on_language_change: Box::new(|_| {}),
+            on_app_rules_change: Box::new(|_| {}),
+            on_list_apps: Box::new(|| {}),
             on_show_console: Box::new(|_| {}),
             on_performance_mode: Box::new(|_| {}),
         };

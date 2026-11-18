@@ -34,6 +34,50 @@ fn default_transition_ms() -> u32 {
     1000
 }
 
+/// Regras por aplicativo: enquanto um destes executáveis estiver em primeiro plano, o wallpaper pausa em todas as telas
+/// (jogos, editores de vídeo, qualquer programa que precise da máquina inteira).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct AppRulesConfig {
+    #[serde(default)]
+    pub enabled: bool,
+    /// Nomes de executável em minúsculas e com extensão (`game.exe`).
+    #[serde(default)]
+    pub apps: Vec<String>,
+}
+
+impl AppRulesConfig {
+    /// Quantos aplicativos a lista aceita.
+    pub const MAX_APPS: usize = 64;
+
+    /// `C:\Jogos\Game.EXE`, `Game.exe` e `game` viram `game.exe`; `None` se não for um nome de programa plausível.
+    pub fn normalize_name(raw: &str) -> Option<String> {
+        let name = raw.trim().rsplit(['\\', '/']).next()?.trim().to_lowercase();
+        let invalid = name.chars().any(|c| c.is_control() || "<>:\"|?*".contains(c));
+        if name.is_empty() || name.len() > 64 || invalid {
+            return None;
+        }
+        Some(if name.contains('.') { name } else { format!("{name}.exe") })
+    }
+
+    /// Normaliza cada nome, descarta o que não presta e repetidos, e limita o tamanho da lista.
+    pub fn sanitized(mut self) -> Self {
+        let mut seen = std::collections::HashSet::new();
+        self.apps = self
+            .apps
+            .iter()
+            .filter_map(|a| Self::normalize_name(a))
+            .filter(|a| seen.insert(a.clone()))
+            .take(Self::MAX_APPS)
+            .collect();
+        self
+    }
+
+    /// A regra vale agora? `foreground` é o executável da janela em primeiro plano (se der para saber).
+    pub fn matches(&self, foreground: Option<&str>) -> bool {
+        self.enabled && foreground.is_some_and(|f| self.apps.iter().any(|a| a.eq_ignore_ascii_case(f)))
+    }
+}
+
 /// Rotação automática de wallpapers.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct PlaylistConfig {
@@ -319,6 +363,9 @@ pub struct EngineConfig {
     /// Idioma da interface: `auto` (segue o Windows) ou uma etiqueta (`pt-BR`, `en-US`, `ja-JP`...).
     #[serde(default = "default_language")]
     pub language: String,
+    /// Regras por aplicativo (pausa enquanto um deles está em primeiro plano).
+    #[serde(default)]
+    pub app_rules: AppRulesConfig,
 }
 
 fn default_language() -> String {
@@ -359,6 +406,7 @@ impl Default for EngineConfig {
             show_console: false,
             performance_mode: PerformanceMode::Auto,
             language: default_language(),
+            app_rules: AppRulesConfig::default(),
         }
     }
 }
@@ -402,8 +450,10 @@ impl EngineConfig {
         if path.exists() {
             match std::fs::read_to_string(&path) {
                 Ok(content) => match toml::from_str::<Self>(&content) {
-                    Ok(cfg) => {
+                    Ok(mut cfg) => {
                         info!(path = %path.display(), "Configuração carregada do disco");
+                        // Lista editada à mão no config.toml: nomes normalizados antes de o motor comparar.
+                        cfg.app_rules = cfg.app_rules.sanitized();
                         return Some(cfg);
                     }
                     Err(e) => {
@@ -766,6 +816,39 @@ open_studio = true
         assert_eq!(clean_title(&"x".repeat(200)).chars().count(), 60);
         let c = EngineConfig::default();
         assert!(c.wallpaper_titles.is_empty());
+    }
+
+    #[test]
+    fn app_rules_normalize_names_match_exactly_and_roundtrip() {
+        let n = AppRulesConfig::normalize_name;
+        assert_eq!(n(r"C:\Jogos\Game.EXE").as_deref(), Some("game.exe"));
+        assert_eq!(n("Game").as_deref(), Some("game.exe"));
+        assert_eq!(n("  obs64.exe ").as_deref(), Some("obs64.exe"));
+        assert_eq!(n("a/b/c.exe").as_deref(), Some("c.exe"));
+        for bad in ["", "   ", "dir\\", "x|y.exe", "a\u{7}.exe", &"a".repeat(80)] {
+            assert!(n(bad).is_none(), "{bad:?} deveria ser recusado");
+        }
+
+        let raw = AppRulesConfig {
+            enabled: true,
+            apps: vec!["Game.exe".into(), "game".into(), r"D:\x\OBS64.exe".into(), "x|y".into(), "".into()],
+        };
+        let rules = raw.sanitized();
+        assert_eq!(rules.apps, ["game.exe", "obs64.exe"], "normaliza, descarta o inválido e tira repetidos");
+        let many = AppRulesConfig { enabled: true, apps: (0..200).map(|i| format!("app{i}.exe")).collect() }.sanitized();
+        assert_eq!(many.apps.len(), AppRulesConfig::MAX_APPS);
+
+        // Regra desligada nunca vale; ligada, só nome inteiro (sem diferença de maiúsculas) e quando há janela em foco.
+        assert!(rules.matches(Some("game.exe")) && rules.matches(Some("GAME.EXE")));
+        assert!(!rules.matches(Some("game.exe.bak")) && !rules.matches(Some("notgame.exe")) && !rules.matches(None));
+        assert!(!AppRulesConfig { enabled: false, ..rules.clone() }.matches(Some("game.exe")));
+
+        // Vai e volta pelo TOML; um config antigo, sem a seção, carrega com a regra desligada.
+        let c = EngineConfig { app_rules: rules.clone(), ..Default::default() };
+        let back: EngineConfig = toml::from_str(&toml::to_string(&c).unwrap()).unwrap();
+        assert_eq!(back.app_rules, rules);
+        let old: EngineConfig = toml::from_str("target_fps = 30").unwrap_or_default();
+        assert_eq!(old.app_rules, AppRulesConfig::default());
     }
 
     #[test]

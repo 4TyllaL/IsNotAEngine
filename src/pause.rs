@@ -11,19 +11,23 @@ use std::time::{Duration, Instant};
 pub struct AutoPause {
     pub covered: bool,
     pub battery: bool,
+    /// Um aplicativo da lista de regras está em primeiro plano (vale para todas as telas, como a bateria).
+    pub app: bool,
 }
 
 impl AutoPause {
-    /// Avalia as condições; cada uma só conta se a respectiva opção estiver ligada.
-    pub fn evaluate(pause_when_covered: bool, all_covered: bool, pause_on_battery: bool, on_battery: bool) -> Self {
+    /// Avalia as condições; cada uma só conta se a respectiva opção estiver ligada. `app_rule_active` já vem
+    /// resolvido (regra ligada **e** aplicativo da lista em primeiro plano).
+    pub fn evaluate(pause_when_covered: bool, all_covered: bool, pause_on_battery: bool, on_battery: bool, app_rule_active: bool) -> Self {
         Self {
             covered: pause_when_covered && all_covered,
             battery: pause_on_battery && on_battery,
+            app: app_rule_active,
         }
     }
 
     pub fn active(self) -> bool {
-        self.covered || self.battery
+        self.covered || self.battery || self.app
     }
 }
 
@@ -96,18 +100,28 @@ mod tests {
     #[test]
     fn options_gate_each_condition() {
         // Cobertura só pausa com a opção ligada.
-        assert!(AutoPause::evaluate(true, true, false, false).active());
-        assert!(!AutoPause::evaluate(false, true, false, false).active());
+        assert!(AutoPause::evaluate(true, true, false, false, false).active());
+        assert!(!AutoPause::evaluate(false, true, false, false, false).active());
         // Bateria idem, e independe de cobertura.
-        assert!(AutoPause::evaluate(false, false, true, true).active());
-        assert!(!AutoPause::evaluate(false, false, false, true).active());
-        assert!(!AutoPause::evaluate(true, false, true, false).active());
+        assert!(AutoPause::evaluate(false, false, true, true, false).active());
+        assert!(!AutoPause::evaluate(false, false, false, true, false).active());
+        assert!(!AutoPause::evaluate(true, false, true, false, false).active());
     }
 
     #[test]
     fn reports_which_condition_fired() {
-        let a = AutoPause::evaluate(true, true, true, false);
-        assert_eq!(a, AutoPause { covered: true, battery: false });
+        let a = AutoPause::evaluate(true, true, true, false, false);
+        assert_eq!(a, AutoPause { covered: true, battery: false, app: false });
+    }
+
+    #[test]
+    fn an_app_rule_pauses_on_its_own_and_independently_of_the_other_options() {
+        // Todas as outras opções desligadas e nada coberto: só a regra de aplicativo pausa.
+        let a = AutoPause::evaluate(false, false, false, false, true);
+        assert!(a.active() && a.app && !a.covered && !a.battery);
+        assert!(!AutoPause::evaluate(true, false, true, false, false).active());
+        // Soma com as outras: continua pausado se qualquer uma valer.
+        assert!(AutoPause::evaluate(true, true, true, true, true).active());
     }
 
     #[test]

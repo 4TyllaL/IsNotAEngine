@@ -64,6 +64,10 @@ pub enum EngineCommand {
     SetTourDone(bool),
     /// Idioma da interface (`auto` ou uma etiqueta). Validado no motor.
     SetLanguage(String),
+    /// Regras por aplicativo (o motor normaliza a lista).
+    SetAppRules(crate::config::AppRulesConfig),
+    /// Pede os aplicativos com janela aberta, para o Studio oferecer na lista.
+    ListApps,
     ImportShadertoy { title: String, code: String, monitor: usize },
     /// Renderiza um shader em alta resolução (4K) como PNG e aplica como imagem estática.
     FreezeWallpaper { spec: String, monitor: usize },
@@ -135,6 +139,9 @@ pub struct Engine {
     clocks: std::collections::HashMap<usize, PauseClock>,
     last_power_check: Instant,
     on_battery: bool,
+    /// Um aplicativo da lista de regras está em primeiro plano agora (reavaliado a cada 500 ms).
+    app_rule_active: bool,
+    last_app_check: Instant,
     speed: f32,
     tint_rgba: [f32; 4],
     mouse_enabled: bool,
@@ -397,6 +404,18 @@ impl Engine {
                     let _ = tx.send(EngineCommand::SetLanguage(lang));
                 }
             }),
+            on_app_rules_change: Box::new({
+                let tx = cmd_tx.clone();
+                move |cfg| {
+                    let _ = tx.send(EngineCommand::SetAppRules(cfg));
+                }
+            }),
+            on_list_apps: Box::new({
+                let tx = cmd_tx.clone();
+                move || {
+                    let _ = tx.send(EngineCommand::ListApps);
+                }
+            }),
             on_tour_done: Box::new({
                 let tx = cmd_tx.clone();
                 move |val| {
@@ -463,6 +482,8 @@ impl Engine {
             clocks: std::collections::HashMap::new(),
             last_power_check: Instant::now() - Duration::from_secs(10),
             on_battery: false,
+            app_rule_active: false,
+            last_app_check: Instant::now() - Duration::from_secs(10),
             speed,
             tint_rgba,
             mouse_enabled,
@@ -684,19 +705,27 @@ impl Engine {
                         self.on_battery = running_on_battery();
                         self.last_power_check = Instant::now();
                     }
+                    // Regras por aplicativo: só consulta o Windows enquanto a regra está ligada, e no máximo 2 vezes por segundo.
+                    if !self.config.app_rules.enabled {
+                        self.app_rule_active = false;
+                    } else if self.last_app_check.elapsed() >= Duration::from_millis(500) {
+                        self.app_rule_active = self.config.app_rules.matches(crate::desktop::foreground::foreground_process().as_deref());
+                        self.last_app_check = Instant::now();
+                    }
                     let auto = AutoPause::evaluate(
                         self.config.pause_when_covered,
                         all_covered,
                         self.config.pause_on_battery,
                         self.on_battery,
+                        self.app_rule_active,
                     );
                     if auto.active() != self.auto_paused {
                         self.auto_paused = auto.active();
-                        info!(covered = auto.covered, battery = auto.battery, paused = auto.active(), "Pausa automática alterada");
+                        info!(covered = auto.covered, battery = auto.battery, app = auto.app, paused = auto.active(), "Pausa automática alterada");
                         self.apply_pause_state();
                     }
                     // Pausa por monitor: a tela coberta para; as descobertas seguem.
-                    self.sync_monitor_suspension(&covered, auto.battery || self.perf_active);
+                    self.sync_monitor_suspension(&covered, auto.battery || auto.app || self.perf_active);
                     let all_suspended = !self.viewports.is_empty()
                         && self.viewports.iter().all(|v| self.suspended.get(&v.monitor.id).copied().unwrap_or(false));
                     if all_suspended || is_suspended(self.is_paused, self.auto_paused) {
@@ -894,6 +923,15 @@ impl Engine {
                         self.notify_language();
                     }
                 }
+                EngineCommand::SetAppRules(cfg) => {
+                    let cfg = cfg.sanitized();
+                    info!(enabled = cfg.enabled, apps = cfg.apps.len(), "Regras por aplicativo alteradas via Studio");
+                    self.config.app_rules = cfg;
+                    let _ = self.config.save();
+                    self.last_app_check = Instant::now() - Duration::from_secs(10); // reavalia já
+                    self.notify_app_rules();
+                }
+                EngineCommand::ListApps => self.notify_app_candidates(),
                 EngineCommand::SetTourDone(val) => {
                     self.config.tour_done = val;
                     let _ = self.config.save();
@@ -1791,6 +1829,22 @@ impl Engine {
                 let _ = self.config.save();
                 self.notify_removed(serde_json::json!({"ok": false, "path": spec, "message": crate::i18n::tf("rs.err_trash", &[("error", &e.to_string())]), "replaced": using, "replacement": "matrix"}));
             }
+        }
+    }
+
+    /// Manda ao Studio a lista de regras já normalizada (ele mostra o que realmente ficou salvo).
+    fn notify_app_rules(&self) {
+        if let Some(studio) = &self.studio {
+            let json = serde_json::to_string(&self.config.app_rules).unwrap_or_else(|_| "{}".into());
+            studio.eval_script(&format!("window.onAppRules && window.onAppRules({json});"));
+        }
+    }
+
+    /// Manda ao Studio os aplicativos com janela aberta (para escolher na lista).
+    fn notify_app_candidates(&self) {
+        if let Some(studio) = &self.studio {
+            let json = serde_json::to_string(&crate::desktop::foreground::visible_apps()).unwrap_or_else(|_| "[]".into());
+            studio.eval_script(&format!("window.onAppCandidates && window.onAppCandidates({json});"));
         }
     }
 

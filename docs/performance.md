@@ -193,3 +193,16 @@ o mesmo sinal que o Windows usa para segurar notificações), o motor:
 
 Limites: um jogo em janela sem borda não conta como tela cheia para o Windows; nesse caso vale a
 pausa por cobertura. Com "Sempre" ligado, trocar de wallpaper só aparece ao sair do modo. Ainda não há medição do modo desempenho.
+
+## Regras por aplicativo
+
+Ajustes › Motor › Desempenho e energia › "Regras por aplicativo": uma lista de executáveis (`game.exe`) que **pausa o
+wallpaper em todas as telas** enquanto qualquer um deles estiver em primeiro plano, e volta quando ele sai de foco. Resolve o
+caso do jogo em janela sem borda, que o Windows não trata como tela cheia. A lista vive em `[app_rules]` no `config.toml`.
+
+- **Como escolher:** pelo seletor dos aplicativos com janela aberta ou digitando o nome. `Game`, `game.exe` e
+  `C:\Jogos\Game.EXE` viram `game.exe`; repetidos e nomes inválidos são descartados (limite de 64).
+- **Custo:** com a regra desligada, nada é consultado. Ligada, o motor lê o executável da janela em foco no máximo 2 vezes por
+  segundo (`GetForegroundWindow` e `QueryFullProcessImageNameW` com o direito mínimo); não lê título, conteúdo nem dados do programa.
+- **Limites:** vale o aplicativo **em primeiro plano**, não "aberto em segundo plano"; compara o nome do executável (dois programas
+  com o mesmo nome valem igual); processos protegidos que o Windows não deixa consultar não casam com nenhuma regra.

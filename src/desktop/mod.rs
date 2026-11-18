@@ -3,6 +3,7 @@
 
 pub mod autostart;
 pub mod discovery;
+pub mod foreground;
 pub mod listener;
 pub mod lock_screen;
 pub mod monitors;

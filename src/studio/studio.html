@@ -840,6 +840,15 @@
   .tr-offer { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); display: flex; gap: 10px; align-items: center; max-width: min(640px, 92vw); background: var(--panel-solid); border: 1px solid var(--line-2); border-radius: 14px; padding: 10px 14px; font-size: 13px; z-index: 25; box-shadow: 0 20px 40px -12px rgba(0,0,0,.7); }
   .tr-offer[hidden] { display: none; }
   .tr-offer .btn { padding: 5px 10px; font-size: 12px; }
+  .app-rules { display: flex; flex-direction: column; gap: 8px; padding: 2px 0 6px; }
+  .app-rules[hidden] { display: none; }
+  .app-list { display: flex; flex-wrap: wrap; gap: 6px; }
+  .app-chip { display: inline-flex; align-items: center; gap: 4px; background: rgba(255,255,255,.07); border: 1px solid var(--line); border-radius: 999px; padding: 3px 4px 3px 10px; font-size: 12px; }
+  .app-chip button { border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 14px; line-height: 1; padding: 0 6px; border-radius: 999px; }
+  .app-chip button:hover { color: var(--text); background: rgba(255,255,255,.1); }
+  .app-empty { font-size: 12px; color: var(--muted); }
+  .app-add { display: flex; gap: 6px; }
+  .app-add .search { flex: 1; min-width: 0; }
   .modal-box { width: min(720px, 92vw); background: var(--panel-solid); border: 1px solid var(--line-2); border-radius: 22px; padding: 24px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 40px 100px -30px rgba(0,0,0,.9); }
   .modal-box h3 { margin: 0; font-size: 18px; }
   .modal-box .d { margin: 0; font-size: 12.5px; color: var(--muted); }
@@ -1150,6 +1159,13 @@
               <label class="switch"><input type="checkbox" id="covered"><span></span></label></div>
             <div class="row"><div><div class="t" data-i18n="dock.pausar_na_bateria">Pausar na bateria</div><div class="d" data-i18n="dock.economiza_energia_em_noteboo">Economiza energia em notebooks.</div></div>
               <label class="switch"><input type="checkbox" id="battery"><span></span></label></div>
+            <div class="row"><div><div class="t" data-i18n="dock.regras_por_app">Regras por aplicativo</div><div class="d" data-i18n="dock.regras_por_app_d">Pausa o wallpaper enquanto um destes programas estiver em primeiro plano.</div></div>
+              <label class="switch"><input type="checkbox" id="appRulesOn"><span></span></label></div>
+            <div class="app-rules" id="appRulesBox" hidden>
+              <div class="app-list" id="appList"></div>
+              <div class="app-add"><select class="search" id="appPick" aria-label="Aplicativos abertos" data-i18n-aria="dock.app_escolher"><option value="" data-i18n="dock.app_escolher">Escolher um aplicativo aberto…</option></select></div>
+              <div class="app-add"><input class="search" id="appName" placeholder="ou digite o nome, ex.: game.exe" data-i18n-placeholder="dock.app_digitar" spellcheck="false" maxlength="64"><button class="btn" id="appAdd" type="button" data-i18n="dock.app_adicionar">Adicionar</button></div>
+            </div>
           </div>
           <div class="group-title" data-i18n="dock.sistema">Sistema</div>
           <div class="group">
@@ -1435,7 +1451,7 @@ const typeLabel = id => ({ todos: tr('ui.all'), shader: tr('ui.type_shader'), we
 function i18nRefresh() {
   // Refaz o que o JS monta com texto (cada função tem seus próprios guardas; falha de uma não impede as outras).
   for (const f of [() => renderChips(), () => renderGrid(), () => renderMonitors(), () => renderMine(), () => renderStatus(), () => refreshApply(), () => aiRefreshProvider(), () => aiRefreshLimits(),
-    () => state.selected && heroInfo(state.selected), () => state.selected && renderTune(state.selected), () => renderTemplates(), () => renderFeatured(),
+    () => state.selected && heroInfo(state.selected), () => state.selected && renderTune(state.selected), () => renderTemplates(), () => renderFeatured(), () => renderAppRules(), () => send({ action: 'list_apps' }),
     () => document.querySelector('#view-lab iframe')?.contentWindow?.applyLabI18n?.()]) { try { f(); } catch { /* tela ainda não montada */ } }
 }
 window.onI18n = b => { I18N = b; applyI18n(); fillLangSel(); i18nRefresh(); };
@@ -2966,6 +2982,45 @@ function aiSaved(ev) {
   card.appendChild(act);
   aiAdd(card);
 }
+/* ---------- Regras por aplicativo ----------
+ * O motor normaliza os nomes (`Game` -> `game.exe`), tira repetidos e devolve a lista em onAppRules; é essa lista que
+ * a tela mostra. Os aplicativos abertos (para escolher) vêm de onAppCandidates. */
+config.app_rules = config.app_rules || { enabled: false, apps: [] };
+function renderAppRules() {
+  const r = config.app_rules;
+  $('#appRulesOn').checked = !!r.enabled;
+  $('#appRulesBox').hidden = !r.enabled;
+  const list = $('#appList'); list.replaceChildren();
+  if (!(r.apps || []).length) { const e = document.createElement('span'); e.className = 'app-empty'; e.textContent = tr('ui.app_empty'); list.appendChild(e); }
+  for (const a of r.apps || []) {
+    const chip = document.createElement('span'); chip.className = 'app-chip';
+    const name = document.createElement('span'); name.textContent = a;
+    const x = document.createElement('button'); x.type = 'button'; x.textContent = '×';
+    x.title = x.ariaLabel = tr('ui.app_remove', { name: a });
+    x.onclick = () => { r.apps = r.apps.filter(v => v !== a); saveAppRules(); };
+    chip.append(name, x); list.appendChild(chip);
+  }
+}
+function saveAppRules() { renderAppRules(); send({ action: 'set_app_rules', value: config.app_rules }); }
+function addApp(raw) {
+  const n = String(raw || '').trim(); if (!n) return;
+  const r = config.app_rules; r.apps = [...(r.apps || []), n]; saveAppRules();
+}
+window.onAppRules = c => { config.app_rules = c; renderAppRules(); send({ action: 'list_apps' }); };
+window.onAppCandidates = apps => {
+  const sel = $('#appPick'), have = new Set(config.app_rules.apps || []);
+  sel.replaceChildren(...[['', tr('dock.app_escolher')], ...(apps || []).filter(a => !have.has(a)).map(a => [a, a])].map(([v, label]) => {
+    const o = document.createElement('option'); o.value = v; o.textContent = label; return o;
+  }));
+};
+$('#appRulesOn').onchange = e => { config.app_rules.enabled = e.target.checked; saveAppRules(); };
+$('#appPick').onfocus = () => send({ action: 'list_apps' });
+$('#appPick').onchange = e => { if (e.target.value) addApp(e.target.value); e.target.value = ''; };
+$('#appAdd').onclick = () => { addApp($('#appName').value); $('#appName').value = ''; };
+$('#appName').onkeydown = e => { if (e.key === 'Enter') $('#appAdd').click(); };
+renderAppRules();
+send({ action: 'list_apps' });
+
 /* ---------- Traduzir a interface com a IA do usuário ----------
  * O motor (Rust) faz o trabalho e valida cada texto; aqui só se escolhe o idioma, mostra a estimativa e o progresso.
  * O resultado é um pacote de idioma salvo no computador, e o Studio passa a usá-lo na hora. */
