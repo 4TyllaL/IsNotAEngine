@@ -19,7 +19,7 @@ use windows::Win32::Foundation::*;
 use windows::Win32::Graphics::Direct3D11::{ID3D11Device, ID3D11DeviceContext};
 use windows::core::{Error, Result};
 use wry::http::{Request, Response};
-use wry::{WebContext, WebView, WebViewBuilder};
+use wry::{WebContext, WebView, WebViewBuilder, WebViewBuilderExtWindows};
 
 use super::Wallpaper;
 use super::catalog::Entry;
@@ -28,6 +28,11 @@ use crate::render::pipeline::ShaderConstants;
 
 /// Ponte injetada antes de qualquer script da página.
 const BRIDGE_JS: &str = r#"
+// WebRTC não passa pelo `connect-src` da CSP: uma página poderia falar com a internet (STUN/ICE) e revelar o IP.
+// O motor também desliga o UDP direto do WebRTC no WebView2 (WALLPAPER_BROWSER_ARGS); aqui a API some (defesa em profundidade).
+for (const n of ['RTCPeerConnection', 'webkitRTCPeerConnection', 'RTCDataChannel']) {
+  try { Object.defineProperty(window, n, { value: undefined, writable: false, configurable: false }); } catch (e) {}
+}
 window.engine = {
   audio: { bass: 0, mid: 0, treble: 0, volume: 0, spectrum: new Array(16).fill(0) },
   media: null,
@@ -202,7 +207,15 @@ pub fn percent_decode(input: &str) -> String {
 
 /// Wallpapers locais não acessam a rede: scripts, estilos e mídia só da própria origem
 /// (`wallpaper://`) ou embutidos/inline; `fetch`/XHR/WebSocket bloqueados.
-pub(crate) const SANDBOX_CSP: &str = "default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval';     style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:;     font-src 'self' data:; connect-src 'none'; frame-src 'none'; object-src 'none'";
+pub(crate) const SANDBOX_CSP: &str = "default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval';     style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:;     font-src 'self' data:; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'";
+
+/// Impede o WebRTC de usar UDP direto (STUN, candidatos ICE): sem proxy ele não sai da máquina. A CSP não cobre WebRTC.
+pub(crate) const WEBRTC_ARGS: &str = "--force-webrtc-ip-handling-policy=disable_non_proxied_udp";
+
+/// Argumentos do WebView2 dos wallpapers: os padrões do `wry` (que somem quando se passa argumentos próprios) mais o
+/// bloqueio do WebRTC. Todos os WebViews de wallpaper usam os mesmos argumentos (exigência do WebView2 por pasta de dados).
+pub(crate) const WALLPAPER_BROWSER_ARGS: &str =
+    "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --force-webrtc-ip-handling-policy=disable_non_proxied_udp";
 
 fn respond(status: u16, mime: &str, body: Cow<'static, [u8]>) -> Response<Cow<'static, [u8]>> {
     Response::builder()
@@ -210,6 +223,9 @@ fn respond(status: u16, mime: &str, body: Cow<'static, [u8]>) -> Response<Cow<'s
         .header("Content-Type", mime)
         .header("Cache-Control", "no-store")
         .header("X-Content-Type-Options", "nosniff")
+        // A CSP não cobre a resolução antecipada de DNS (`dns-prefetch`): desligada para a página não consultar nomes de fora.
+        .header("X-DNS-Prefetch-Control", "off")
+        .header("Referrer-Policy", "no-referrer")
         .header("Content-Security-Policy", SANDBOX_CSP)
         .body(body)
         .unwrap()
@@ -305,6 +321,7 @@ impl WebWallpaper {
                 .with_hotkeys_zoom(false)
                 .with_focused(false)
                 .with_initialization_script(BRIDGE_JS)
+                .with_additional_browser_args(WALLPAPER_BROWSER_ARGS)
                 .with_navigation_handler(move |url| {
                     let ok = navigation_allowed(&url);
                     if !ok {
@@ -547,6 +564,21 @@ mod tests {
         assert_eq!(serve_from_dir(&inner, "index.html").status(), 200);
         assert_eq!(serve_from_dir(&inner, "../secret.txt").status(), 404);
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn webrtc_is_blocked_and_the_policy_is_closed_on_every_side() {
+        assert!(WALLPAPER_BROWSER_ARGS.contains(WEBRTC_ARGS), "os argumentos do wallpaper têm de incluir o bloqueio do WebRTC");
+        assert!(WALLPAPER_BROWSER_ARGS.contains("--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection"), "padrões do wry mantidos");
+        assert!(BRIDGE_JS.contains("RTCPeerConnection") && BRIDGE_JS.contains("webkitRTCPeerConnection"));
+        for d in ["connect-src 'none'", "frame-src 'none'", "object-src 'none'", "base-uri 'none'", "form-action 'none'"] {
+            assert!(SANDBOX_CSP.contains(d), "CSP sem {d}");
+        }
+        let r = respond(200, "text/html", Cow::Borrowed(b"x"));
+        assert_eq!(r.headers()["X-DNS-Prefetch-Control"], "off");
+        assert_eq!(r.headers()["Referrer-Policy"], "no-referrer");
+        // O wallpaper precisa de origem própria (recursos locais, `localStorage`): só a prévia dentro do Studio usa `sandbox`.
+        assert!(!SANDBOX_CSP.contains("sandbox"));
     }
 
     #[test]

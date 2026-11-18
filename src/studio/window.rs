@@ -51,12 +51,16 @@ fn create_webview_environment(data_dir: &Path) -> windows::core::Result<ICoreWeb
 
     let _ = std::fs::create_dir_all(data_dir);
     let data_dir_h = windows::core::HSTRING::from(data_dir.to_string_lossy().as_ref());
+    // As prévias de wallpapers importados rodam neste WebView2: o WebRTC não passa pela CSP, então o UDP direto é desligado
+    // também aqui (a página de um terceiro não pode consultar STUN nem revelar o IP).
+    let options = webview2_com::CoreWebView2EnvironmentOptions::default();
+    unsafe { options.set_additional_browser_arguments(crate::wallpaper::web::WEBRTC_ARGS.to_string()) };
 
     unsafe {
         CreateCoreWebView2EnvironmentWithOptions(
             PCWSTR::null(),
             &data_dir_h,
-            None,
+            &ICoreWebView2EnvironmentOptions::from(options),
             &handler,
         )?;
     }
@@ -1134,9 +1138,11 @@ fn serve_imported_file(file: &str, req: &wry::http::Request<Vec<u8>>, roots: &[P
             None => format!("{PREVIEW_BRIDGE}{src}"),
         };
         let mut resp = respond(200, mime, Cow::Owned(html.into_bytes()));
+        // `sandbox` no próprio header: a página importada roda com origem opaca (sem acesso ao Studio nem ao IPC) mesmo que
+        // alguém a abra sem o atributo `sandbox` do iframe. Vale só para a prévia; o wallpaper de verdade tem origem própria.
         resp.headers_mut().insert(
             "Content-Security-Policy",
-            crate::wallpaper::web::SANDBOX_CSP.parse().unwrap(),
+            format!("{}; sandbox allow-scripts", crate::wallpaper::web::SANDBOX_CSP).parse().unwrap(),
         );
         return resp;
     }
@@ -1272,7 +1278,9 @@ mod tests {
         assert_eq!(r.status(), 200);
         let body = String::from_utf8_lossy(r.body());
         assert!(body.contains("window.engine") && body.contains("oi"));
-        assert!(r.headers().get("Content-Security-Policy").is_some());
+        let csp = r.headers().get("Content-Security-Policy").expect("sem CSP").to_str().unwrap().to_string();
+        assert!(csp.contains("connect-src 'none'"), "{csp}");
+        assert!(csp.contains("sandbox allow-scripts") && !csp.contains("allow-same-origin"), "a prévia roda com origem opaca: {csp}");
 
         let r = serve(&video, Some("bytes=10-19"));
         assert_eq!(r.status(), 206);
