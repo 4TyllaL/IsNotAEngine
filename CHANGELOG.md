@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Idiomas: títulos, descrições, categorias e parâmetros dos wallpapers embutidos e dos modelos do Lab, as mensagens da IA e do HTTP e o rótulo do seletor de arquivos agora aceitam tradução; o assistente de IA escreve no idioma da interface; datas seguem o idioma. Catálogo com 630 chaves.
 - Idiomas: o menu da bandeja, as mensagens do motor (importar, congelar, remover, Shadertoy) e a página do Shader Lab agora seguem o idioma escolhido, com o mesmo catálogo (510 chaves) e a mesma tradução por IA.
 - Segurança: WebRTC bloqueado nos wallpapers e nas prévias (não passava pela CSP e podia vazar o IP), `sandbox` também no header das prévias importadas, CSP dos wallpapers com `base-uri`/`form-action` fechados e `dns-prefetch` desligado. Veja F7 a F9 em `docs/SECURITY-REVIEW.md`.
 - Tradução automática da interface com a IA do usuário (mesma chave do Criar com IA): gera um pacote de idioma só com os textos do app, valida cada texto, mostra estimativa de tokens antes de confirmar e permite cancelar. Veja `docs/i18n.md` e `docs/PRIVACY.md`.

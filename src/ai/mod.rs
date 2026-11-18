@@ -39,6 +39,11 @@ pub fn system_prompt() -> String {
     format!("{INTRO}\n\n# Shader guide\n\n{SHADER_GUIDE}\n\n# Web wallpaper guide\n\n{WEB_GUIDE}\n\n# Workflow\n\n{WORKFLOW_GUIDE}")
 }
 
+/// O modelo escreve ao usuário no idioma da interface (o código e os identificadores não mudam).
+fn language_note() -> String {
+    format!("\n\n# Language\n\nWrite your messages to the user in the language with BCP-47 tag `{}`. Code, identifiers and file names stay as they are.", crate::i18n::active_locale())
+}
+
 /// O modelo precisa saber quantas rodadas tem: com um limite baixo ele gastava tudo testando e nunca chegava a salvar.
 fn budget_note(max_steps: usize) -> String {
     let plan = if max_steps <= 3 {
@@ -237,9 +242,9 @@ fn end_json(end: &End) -> (&'static str, String) {
     match end {
         End::Completed => ("completed", String::new()),
         End::Cancelled => ("cancelled", String::new()),
-        End::StepLimit => ("step_limit", "Stopped at the round limit you set. Say what to adjust (or \"continue\") and it picks up from here.".into()),
-        End::TokenLimit => ("token_limit", "Stopped at the token limit you set. Say what to adjust (or \"continue\") and it picks up from here.".into()),
-        End::Refused => ("refused", "The model declined this request.".into()),
+        End::StepLimit => ("step_limit", crate::i18n::t("rs.ai_step_limit")),
+        End::TokenLimit => ("token_limit", crate::i18n::t("rs.ai_token_limit")),
+        End::Refused => ("refused", crate::i18n::t("rs.ai_refused")),
         End::Failed(m) => ("failed", m.clone()),
     }
 }
@@ -257,11 +262,11 @@ struct TranslatePlan {
 
 impl TranslatePlan {
     fn new(locale: &str, dir: &std::path::Path) -> Result<Self, String> {
-        let locale = crate::i18n::normalize_locale(locale).ok_or("That is not a valid language tag (for example: es-ES, ja-JP).")?;
+        let locale = crate::i18n::normalize_locale(locale).ok_or_else(|| crate::i18n::t("rs.tr_bad_tag"))?;
         if crate::i18n::builtin_locales().contains(&locale.as_str()) {
-            return Err(format!("{locale} is already built in."));
+            return Err(crate::i18n::tf("rs.tr_builtin", &[("locale", &locale)]));
         }
-        let source = crate::i18n::builtin(crate::i18n::SOURCE_LOCALE).ok_or("The source catalog is missing.")?;
+        let source = crate::i18n::builtin(crate::i18n::SOURCE_LOCALE).ok_or_else(|| crate::i18n::t("rs.tr_no_source"))?;
         let english = crate::i18n::builtin(crate::i18n::FALLBACK_LOCALE).unwrap_or_default();
         let have = crate::i18n::load_user_pack(dir, &locale).unwrap_or_default();
         let todo = crate::i18n::missing_keys(&source, &have);
@@ -313,14 +318,14 @@ impl Hub {
     pub fn start(&self, req: Request, emit: Emit) -> Result<(), String> {
         let model = req.model.trim().to_string();
         if req.prompt.trim().is_empty() {
-            return Err("Describe the wallpaper you want.".into());
+            return Err(crate::i18n::t("rs.ai_need_prompt"));
         }
         if model.is_empty() {
-            return Err("Choose a model (use \"Refresh models\" to list the ones your account can use).".into());
+            return Err(crate::i18n::t("rs.ai_need_model"));
         }
-        let api_key = keys::load(req.kind.id()).ok_or_else(|| format!("Save your {} API key first.", req.kind.title()))?;
+        let api_key = keys::load(req.kind.id()).ok_or_else(|| crate::i18n::tf("rs.ai_need_key", &[("provider", req.kind.title())]))?;
         if self.running.swap(true, Ordering::SeqCst) {
-            return Err("A generation is already running.".into());
+            return Err(crate::i18n::t("rs.ai_running"));
         }
         self.cancel.store(false, Ordering::SeqCst);
 
@@ -358,7 +363,7 @@ impl Hub {
                 let backend = HttpBackend { cfg, cancel: cancel.clone() };
                 let mut tools = McpToolbox::new();
                 let mut history = hub.history.lock().unwrap_or_else(|e| e.into_inner());
-                let system = system_prompt() + &budget_note(limits.max_steps);
+                let system = system_prompt() + &budget_note(limits.max_steps) + &language_note();
                 let mut outcome = agent::run(&mut history, &prompt, &system, &backend, &mut tools, &cancel, limits, &mut |e| emit(event_json(e)));
                 drop(history);
                 let (end, message) = end_json(&outcome.end);
@@ -394,7 +399,7 @@ impl Hub {
         });
         if let Err(e) = spawned {
             self.running.store(false, Ordering::SeqCst);
-            return Err(format!("could not start the generation thread: {e}"));
+            return Err(crate::i18n::tf("rs.ai_thread_gen", &[("error", &e.to_string())]));
         }
         Ok(())
     }
@@ -414,15 +419,15 @@ impl Hub {
         let dir = crate::i18n::user_dir();
         let model = req.model.trim().to_string();
         if model.is_empty() {
-            return Err("Choose a model first (use \"Refresh models\" in the AI settings).".into());
+            return Err(crate::i18n::t("rs.tr_need_model"));
         }
         let plan = TranslatePlan::new(&req.locale, &dir)?;
         if plan.todo.is_empty() {
-            return Err("Nothing to translate: this language is already complete.".into());
+            return Err(crate::i18n::t("rs.tr_nothing"));
         }
-        let api_key = keys::load(req.kind.id()).ok_or_else(|| format!("Save your {} API key first.", req.kind.title()))?;
+        let api_key = keys::load(req.kind.id()).ok_or_else(|| crate::i18n::tf("rs.ai_need_key", &[("provider", req.kind.title())]))?;
         if self.running.swap(true, Ordering::SeqCst) {
-            return Err("The AI is already busy with another job.".into());
+            return Err(crate::i18n::t("rs.tr_busy"));
         }
         self.cancel.store(false, Ordering::SeqCst);
         let cfg = Config { kind: req.kind, model, api_key, vision: false, base_url: None };
@@ -459,7 +464,7 @@ impl Hub {
         });
         if let Err(e) = spawned {
             self.running.store(false, Ordering::SeqCst);
-            return Err(format!("could not start the translation thread: {e}"));
+            return Err(crate::i18n::tf("rs.ai_thread_tr", &[("error", &e.to_string())]));
         }
         Ok(())
     }
@@ -468,7 +473,7 @@ impl Hub {
     pub fn list_models(kind: Kind, emit: Emit) {
         std::thread::spawn(move || {
             let Some(key) = keys::load(kind.id()) else {
-                emit(json!({"type": "models", "kind": kind.id(), "error": format!("Save your {} API key first.", kind.title())}));
+                emit(json!({"type": "models", "kind": kind.id(), "error": crate::i18n::tf("rs.ai_need_key", &[("provider", kind.title())])}));
                 return;
             };
             let (url, headers) = provider::models_request(kind, &key);
@@ -522,11 +527,11 @@ mod tests {
         let hub = Hub::default();
         let emit: Emit = Arc::new(|_| {});
         let req = |model: &str, prompt: &str| Request { kind: Kind::Claude, model: model.into(), vision: true, prompt: prompt.into(), limits: Limits::default() };
-        assert!(hub.start(req("claude-opus-5-5", "  "), emit.clone()).unwrap_err().contains("Describe"));
-        assert!(hub.start(req("", "um oceano"), emit.clone()).unwrap_err().contains("Choose a model"));
+        assert!(hub.start(req("claude-opus-5-5", "  "), emit.clone()).unwrap_err().contains("Descreva o wallpaper"));
+        assert!(hub.start(req("", "um oceano"), emit.clone()).unwrap_err().contains("Escolha um modelo"));
         // sem chave guardada (o teste usa um provedor que a máquina de teste não deve ter configurado)
         if keys::load("claude").is_none() {
-            assert!(hub.start(req("claude-opus-5-5", "um oceano"), emit).unwrap_err().contains("API key"));
+            assert!(hub.start(req("claude-opus-5-5", "um oceano"), emit).unwrap_err().contains("chave de API"));
         }
         assert!(!hub.is_running(), "validação que falha não deixa o hub 'ocupado'");
     }

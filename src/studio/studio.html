@@ -1430,14 +1430,23 @@ const rt = (key, vars) => richNodes((I18N.messages || {})[key] ?? key, vars);
 window.getI18N = () => I18N;   // o Shader Lab (iframe do mesmo origin) lê o catálogo por aqui
 const numFmt = (n, o) => n.toLocaleString(I18N.locale || 'pt-BR', o);
 const plural = (n, one, many) => tr(n === 1 ? one : many, { n });
-const catLabel = c => c === 'Todos' ? tr('ui.all') : c === 'Importados' ? tr('ui.cat_imported') : c;
+const catLabel = c => c === 'Todos' ? tr('ui.all') : c === 'Importados' ? tr('ui.cat_imported') : (catalog.find(e => e.category === c && e.category_label) || {}).category_label || c;
 const typeLabel = id => ({ todos: tr('ui.all'), shader: tr('ui.type_shader'), web: tr('ui.type_web'), video: tr('ui.type_video'), imagem: tr('ui.type_static') })[id] || id;
-window.onI18n = b => {
-  I18N = b; applyI18n(); fillLangSel();
+function i18nRefresh() {
   // Refaz o que o JS monta com texto (cada função tem seus próprios guardas; falha de uma não impede as outras).
   for (const f of [() => renderChips(), () => renderGrid(), () => renderMonitors(), () => renderMine(), () => renderStatus(), () => refreshApply(), () => aiRefreshProvider(), () => aiRefreshLimits(),
-    () => state.selected && renderTune(state.selected),
+    () => state.selected && heroInfo(state.selected), () => state.selected && renderTune(state.selected), () => renderTemplates(), () => renderFeatured(),
     () => document.querySelector('#view-lab iframe')?.contentWindow?.applyLabI18n?.()]) { try { f(); } catch { /* tela ainda não montada */ } }
+}
+window.onI18n = b => { I18N = b; applyI18n(); fillLangSel(); i18nRefresh(); };
+/* O motor manda os wallpapers embutidos já no idioma novo (título, descrição, categoria e parâmetros). */
+window.onCatalog = list => {
+  for (const it of list || []) {
+    const e = catalog.find(x => x.id === it.id && x.kind !== 'imported');
+    if (e) Object.assign(e, { title: it.title, description: it.description, category_label: it.category_label }, it.params ? { params: it.params } : {});
+  }
+  try { if (state.selected) state.selected = catalog.find(x => x.id === state.selected.id) || state.selected; } catch { /* sem seleção ainda */ }
+  i18nRefresh();
 };
 applyI18n();
 let monitors = INIT.monitors || [];
@@ -1845,7 +1854,7 @@ function renderGrid() {
     card.innerHTML = `<div class="thumb">${thumbMedia}
       <div class="pin">${pinHtml}</div>
       <span class="t-badge"><i></i>${esc(badgesFor(e)[0])}</span></div>
-      <div class="card-meta"><b>${esc(e.title)}</b><span>${esc(e.category)} · ${esc(e.description)}</span></div>`;
+      <div class="card-meta"><b>${esc(e.title)}</b><span>${esc(catLabel(e.category))} · ${esc(e.description)}</span></div>`;
     card.onclick = () => select(e);
     attachShaderHover(card, e);
     grid.appendChild(card);
@@ -1861,7 +1870,7 @@ function renderGrid() {
         <div class="pin">${pinHtml}</div>
         <span class="fg-type-tag">${esc(badgesFor(e)[0])}</span></div>
         <div class="fg-meta">
-          <div class="fg-meta-top"><b>${esc(e.title)}</b><small>${esc(e.category)}</small></div>
+          <div class="fg-meta-top"><b>${esc(e.title)}</b><small>${esc(catLabel(e.category))}</small></div>
           <span>${esc(e.description)}</span>
         </div>
         <div class="fg-foot">
@@ -1891,12 +1900,15 @@ function renderGrid() {
 }
 
 /* ---------- Seleção, monitores e aplicação ---------- */
-function select(e, scrollToCenter) {
-  state.selected = e;
-  $('#dCat').textContent = [e.category, ...badgesFor(e)].filter(Boolean).join(' · ');
+function heroInfo(e) {
+  $('#dCat').textContent = [catLabel(e.category), ...badgesFor(e)].filter(Boolean).join(' · ');
   $('#dTitle').textContent = e.title;
   $('#dDesc').textContent = e.description;
-  $('#dBadges').innerHTML = badgesFor(e).map(b => `<span class="badge">${b}</span>`).join('');
+  $('#dBadges').innerHTML = badgesFor(e).map(b => `<span class="badge">${esc(b)}</span>`).join('');
+}
+function select(e, scrollToCenter) {
+  state.selected = e;
+  heroInfo(e);
   setStage(e);
   renderTune(e);
   $('#removeBtn').hidden = !isRemovable(e);
@@ -2021,7 +2033,7 @@ function renderMine() {
   }
 }
 /* Rascunhos da IA: o que ela gerou e não foi salvo. O motor lê a pasta e devolve a lista (`drafts`). */
-const fmtWhen = stamp => new Date(stamp * 1000).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+const fmtWhen = stamp => new Date(stamp * 1000).toLocaleString(I18N.locale || 'pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 const fmtSize = n => n >= 1024 ? Math.round(n / 1024) + ' KB' : n + ' B';
 function renderDrafts(list) {
   $('#draftsWrap').hidden = !list.length;
@@ -2064,7 +2076,7 @@ async function renderTemplates() {
     for (const t of list) {
       const b = document.createElement('button'); b.className = 'create-card';
       b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 14l5-4 4 3 3-2 4 3"/></svg><b></b><span></span>';
-      b.querySelector('b').textContent = t.title.replace(/^Modelo · /, ''); b.querySelector('span').textContent = t.description || '';
+      b.querySelector('b').textContent = t.title.replace(/^[^·]+·\s*/, ''); b.querySelector('span').textContent = t.description || '';
       b.onclick = async () => { try { const r2 = await fetch('/lab/source/' + encodeURIComponent(t.id)); openInLab(t.id.replace(/^tpl:/, ''), await r2.text()); } catch { toast(tr('toast.template_failed')); } };
       box.appendChild(b);
     }
@@ -2137,7 +2149,7 @@ function renderMonitors() {
     const cur = state.active[m.id];
     const row = document.createElement('button');
     row.className = 'use-row' + (m.id === state.monitor ? ' sel' : '');
-    row.innerHTML = `<i>${m.id + 1}</i><div><b>${cur ? esc(cur.title) : esc(tr('ui.nothing_applied'))}</b><small>${m.width}×${m.height}${cur ? ' · ' + badgesFor(cur)[0] : ''}</small></div>`;
+    row.innerHTML = `<i>${m.id + 1}</i><div><b>${cur ? esc(cur.title) : esc(tr('ui.nothing_applied'))}</b><small>${m.width}×${m.height}${cur ? ' · ' + esc(badgesFor(cur)[0]) : ''}</small></div>`;
     row.onclick = () => {
       state.monitor = m.id;
       send({ action: 'select_monitor', monitor: m.id });
@@ -2452,7 +2464,7 @@ function initPlaylist() {
       const b = document.createElement('button');
       b.className = 'chip' + (list.includes(spec) ? ' active' : '');
       b.textContent = e.title || e.id;
-      b.title = e.kind === 'web' ? tr('ui.web_no_fade') : (e.category || '');
+      b.title = e.kind === 'web' ? tr('ui.web_no_fade') : catLabel(e.category || '');
       b.onclick = () => {
         const cur = currentList();
         const on = !cur.includes(spec);
@@ -3178,7 +3190,7 @@ function renderFeatured() {
     card.className = 'feat-card';
     card.innerHTML = `<canvas width="384" height="216"></canvas>
       <div class="feat-meta">
-        <span class="feat-badge">★ Destaque · ${esc(e.category)}</span>
+        <span class="feat-badge">${esc(tr('ui.featured'))} · ${esc(catLabel(e.category))}</span>
         <div><b>${esc(e.title)}</b><span>${esc(e.description)}</span></div>
       </div>`;
     card.onclick = () => {

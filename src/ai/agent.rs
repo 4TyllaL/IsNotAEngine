@@ -155,7 +155,7 @@ pub fn run(
         history.push(Msg::Assistant { raw: turn.raw.clone() });
         if turn.calls.is_empty() {
             return match turn.finish {
-                Finish::MaxTokens => finish(history, out, End::Failed("the model ran out of output space; ask for something simpler".into())),
+                Finish::MaxTokens => finish(history, out, End::Failed(crate::i18n::t("rs.ai_max_tokens"))),
                 _ => finish(history, out, End::Completed),
             };
         }
@@ -341,7 +341,7 @@ mod tests {
 
         let cut = Ok(Turn { text: "meio".into(), calls: vec![], raw: json!([]), usage: Usage::default(), finish: Finish::MaxTokens });
         let (out, _) = drive(&Script::new(vec![cut]), &mut tools, &mut history, &AtomicBool::new(false), Limits::default());
-        assert!(matches!(out.end, End::Failed(m) if m.contains("output space")));
+        assert!(matches!(out.end, End::Failed(m) if m.contains("espaço de saída")));
     }
 
     #[test]

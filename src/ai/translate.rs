@@ -146,7 +146,7 @@ pub fn run(
             out.usage.output += turn.usage.output;
             out.usage.cached += turn.usage.cached;
             if turn.finish == Finish::Refusal {
-                out.error = Some("The model declined to translate.".into());
+                out.error = Some(crate::i18n::t("rs.tr_declined"));
                 break 'passes;
             }
             match parse_reply(&turn.text) {

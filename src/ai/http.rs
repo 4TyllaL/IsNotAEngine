@@ -42,12 +42,12 @@ fn sleep_unless_cancelled(d: Duration, cancel: &AtomicBool) -> bool {
 
 fn friendly_status(status: u16, provider_message: Option<String>) -> String {
     let base = match status {
-        401 | 403 => "the API key was rejected (check that it is correct and has access to this model)".to_string(),
-        404 => "model or endpoint not found (check the model name)".to_string(),
-        413 => "the request was too large".to_string(),
-        429 => "rate limit or quota reached; try again in a moment (free tiers have strict limits)".to_string(),
-        s if s >= 500 => "the provider is having trouble; try again later".to_string(),
-        s => format!("the provider answered HTTP {s}"),
+        401 | 403 => crate::i18n::t("rs.http_key_rejected"),
+        404 => crate::i18n::t("rs.http_not_found"),
+        413 => crate::i18n::t("rs.http_too_large"),
+        429 => crate::i18n::t("rs.http_rate"),
+        s if s >= 500 => crate::i18n::t("rs.http_server"),
+        s => crate::i18n::tf("rs.http_status", &[("status", &s.to_string())]),
     };
     match provider_message {
         Some(m) if !m.is_empty() => format!("{base}: {m}"),
@@ -65,7 +65,7 @@ fn send(
 ) -> Result<Value, String> {
     // Serializa aqui (compacto): o `send_json` do ureq indenta, e com imagens em base64 isso só incha.
     let payload = match body {
-        Some(b) => serde_json::to_vec(b).map_err(|e| format!("could not encode the request: {e}"))?,
+        Some(b) => serde_json::to_vec(b).map_err(|e| crate::i18n::tf("rs.http_encode", &[("error", &e.to_string())]))?,
         None => Vec::new(),
     };
     let mut attempt = 0;
@@ -105,7 +105,7 @@ fn send(
                     }
                     continue;
                 }
-                return Err(format!("could not reach the provider: {e}"));
+                return Err(crate::i18n::tf("rs.http_unreachable", &[("error", &e.to_string())]));
             }
         }
     }
@@ -139,7 +139,7 @@ fn exchange(method: &str, url: &str, headers: &[(String, String)], payload: &[u8
             let status = resp.status().as_u16();
             match resp.body_mut().read_to_string() {
                 Ok(text) => Net::Reply(status, text),
-                Err(e) => Net::ReadFailed(format!("could not read the reply: {e}")),
+                Err(e) => Net::ReadFailed(crate::i18n::tf("rs.http_read", &[("error", &e.to_string())])),
             }
         }
         Err(e) => Net::Unreachable(e.to_string()),
@@ -162,7 +162,7 @@ fn exchange_cancellable(method: &str, url: &str, headers: &[(String, String)], p
         match rx.recv_timeout(Duration::from_millis(100)) {
             Ok(net) => return Some(net),
             Err(std::sync::mpsc::RecvTimeoutError::Timeout) => {}
-            Err(std::sync::mpsc::RecvTimeoutError::Disconnected) => return Some(Net::Unreachable("the request thread stopped".into())),
+            Err(std::sync::mpsc::RecvTimeoutError::Disconnected) => return Some(Net::Unreachable(crate::i18n::t("rs.http_thread"))),
         }
     }
 }
@@ -239,7 +239,7 @@ mod tests {
     fn auth_errors_are_not_retried_and_explain_themselves_without_leaking_the_key() {
         let (url, seen) = mock(vec![(401, r#"{"error":{"message":"invalid x-api-key"}}"#.into()), (200, "{}".into())]);
         let err = post_json(&req(&url), &FAST, &AtomicBool::new(false)).unwrap_err();
-        assert!(err.contains("API key was rejected") && err.contains("invalid x-api-key"), "{err}");
+        assert!(err.contains("chave de API foi recusada") && err.contains("invalid x-api-key"), "{err}");
         assert!(!err.contains("SEGREDO"));
         assert_eq!(seen.lock().unwrap().len(), 1, "401 não repete");
     }
@@ -248,7 +248,7 @@ mod tests {
     fn gives_up_after_the_retries_and_reports_rate_limits() {
         let (url, seen) = mock(vec![(429, "{}".into()); 4]);
         let err = post_json(&req(&url), &FAST, &AtomicBool::new(false)).unwrap_err();
-        assert!(err.contains("rate limit"), "{err}");
+        assert!(err.contains("limite de uso"), "{err}");
         assert_eq!(seen.lock().unwrap().len(), 4, "1 tentativa + 3 repetições");
     }
 
@@ -263,7 +263,7 @@ mod tests {
     fn non_json_replies_and_dead_servers_are_errors_not_panics() {
         let (url, _) = mock(vec![(200, "<html>nope</html>".into())]);
         assert!(post_json(&req(&url), &[], &AtomicBool::new(false)).unwrap_err().contains("not JSON"));
-        assert!(post_json(&req("http://127.0.0.1:1/x"), &[], &AtomicBool::new(false)).unwrap_err().contains("could not reach"));
+        assert!(post_json(&req("http://127.0.0.1:1/x"), &[], &AtomicBool::new(false)).unwrap_err().contains("não consegui falar"));
     }
 
     #[test]

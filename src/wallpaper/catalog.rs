@@ -80,6 +80,58 @@ pub static CATALOG: &[Entry] = &[
     shader!("gyroid_silk", "Gyroid · Seda", "Ambient", false, "Voo por dentro de uma superfície giroide: dobras de seda neon que mudam de cor devagar. Ajustes: voo, brilho, cores e névoa."),
 ];
 
+/// Título de um wallpaper embutido no idioma ativo (reserva: o texto original em pt-BR).
+pub fn title_of(e: &Entry) -> String {
+    crate::i18n::t_or(&format!("wp.{}.title", e.id), e.title)
+}
+
+pub fn description_of(e: &Entry) -> String {
+    crate::i18n::t_or(&format!("wp.{}.desc", e.id), e.description)
+}
+
+/// Nome de uma categoria no idioma ativo. A categoria em si (usada para filtrar) não muda; só o rótulo.
+pub fn category_label(category: &str) -> String {
+    crate::i18n::t_or(&format!("cat.{category}"), category)
+}
+
+pub fn template_title(t: &Template) -> String {
+    crate::i18n::t_or(&format!("tpl.{}.title", t.id), t.title)
+}
+
+pub fn template_description(t: &Template) -> String {
+    crate::i18n::t_or(&format!("tpl.{}.desc", t.id), t.description)
+}
+
+/// `source` com a descrição de cada `// param: nome min max padrão -- descrição` no idioma ativo (chave
+/// `param.<id>.<nome>`). Sem tradução, ou em pt-BR, o texto volta exatamente como veio.
+pub fn localize_source(id: &str, source: &str) -> String {
+    source.split_inclusive('\n').map(|line| localize_param_line(id, line)).collect()
+}
+
+fn localize_param_line(id: &str, line: &str) -> String {
+    localize_param_line_with(id, line, crate::i18n::lookup)
+}
+
+fn localize_param_line_with(id: &str, line: &str, lookup: impl Fn(&str) -> Option<String>) -> String {
+    let (body, eol) = match line.strip_suffix("\r\n") {
+        Some(b) => (b, "\r\n"),
+        None => match line.strip_suffix('\n') {
+            Some(b) => (b, "\n"),
+            None => (line, ""),
+        },
+    };
+    let Some(rest) = body.trim_start().strip_prefix("// param:") else { return line.to_string() };
+    let Some((spec, desc)) = rest.split_once(" -- ") else { return line.to_string() };
+    let Some(name) = spec.split_whitespace().next() else { return line.to_string() };
+    match lookup(&format!("param.{id}.{name}")) {
+        Some(t) if t != desc.trim() => {
+            let indent = &body[..body.len() - body.trim_start().len()];
+            format!("{indent}// param:{spec} -- {t}{eol}")
+        }
+        _ => line.to_string(),
+    }
+}
+
 pub fn find(id: &str) -> Option<&'static Entry> {
     CATALOG.iter().find(|e| e.id == id)
 }
@@ -109,8 +161,12 @@ pub fn catalog_json() -> String {
         .iter()
         .map(|e| {
             let mut v = serde_json::to_value(e).unwrap_or_default();
+            // Textos no idioma ativo; `category` continua sendo o valor usado para filtrar, `category_label` é o que se mostra.
+            v["title"] = serde_json::json!(title_of(e));
+            v["description"] = serde_json::json!(description_of(e));
+            v["category_label"] = serde_json::json!(category_label(e.category));
             if e.kind == Kind::Shader {
-                v["params"] = serde_json::to_value(crate::render::params::parse(e.source).0).unwrap_or_default();
+                v["params"] = serde_json::to_value(crate::render::params::parse(&localize_source(e.id, e.source)).0).unwrap_or_default();
             }
             v
         })
@@ -201,6 +257,105 @@ mod template_tests {
         assert!(p[0]["description"].as_str().is_some_and(|d| !d.is_empty()));
         let web = v.iter().find(|e| e["kind"] == "web").expect("web");
         assert!(web.get("params").is_none());
+    }
+}
+
+#[cfg(test)]
+mod i18n_tests {
+    use super::*;
+    use std::collections::BTreeSet;
+
+    /// `(nome, descrição)` de cada `// param:` com descrição.
+    fn params_of(source: &str) -> Vec<(String, String)> {
+        source
+            .lines()
+            .filter_map(|l| {
+                let rest = l.trim_start().strip_prefix("// param:")?;
+                let (spec, desc) = rest.split_once(" -- ")?;
+                // Parâmetro sem descrição não tem o que traduzir.
+                (!desc.trim().is_empty()).then(|| (spec.split_whitespace().next().unwrap_or_default().to_string(), desc.trim().to_string()))
+            })
+            .collect()
+    }
+
+    #[test]
+    fn every_builtin_text_has_a_matching_catalog_key_and_none_is_stale() {
+        let pt = crate::i18n::builtin("pt-BR").unwrap();
+        let en = crate::i18n::builtin("en-US").unwrap();
+        let mut want: BTreeSet<String> = BTreeSet::new();
+        let mut check = |key: String, text: &str| {
+            assert_eq!(pt.get(&key).map(String::as_str), Some(text), "pt-BR.json e o código divergem em {key}");
+            assert!(en.contains_key(&key), "en-US sem {key}");
+            want.insert(key);
+        };
+        for e in CATALOG {
+            check(format!("wp.{}.title", e.id), e.title);
+            check(format!("wp.{}.desc", e.id), e.description);
+            check(format!("cat.{}", e.category), e.category);
+            if e.kind == Kind::Shader {
+                for (n, d) in params_of(e.source) {
+                    check(format!("param.{}.{}", e.id, n), &d);
+                }
+            }
+        }
+        for t in TEMPLATES {
+            check(format!("tpl.{}.title", t.id), t.title);
+            check(format!("tpl.{}.desc", t.id), t.description);
+            for (n, d) in params_of(t.source) {
+                check(format!("param.{}.{}", t.id, n), &d);
+            }
+        }
+        let stale: Vec<_> = pt
+            .keys()
+            .filter(|k| ["wp.", "tpl.", "param.", "cat."].iter().any(|p| k.starts_with(p)) && !want.contains(*k))
+            .collect();
+        assert!(stale.is_empty(), "chaves sem wallpaper correspondente: {stale:?}");
+    }
+
+    #[test]
+    #[ignore = "troca o idioma global do processo: rode sozinho (cargo test english_texts -- --ignored)"]
+    fn english_texts_reach_the_studio_the_lab_and_the_tray() {
+        crate::i18n::set_active("en-US");
+        let v: Vec<serde_json::Value> = serde_json::from_str(&catalog_json()).unwrap();
+        let night = v.iter().find(|e| e["id"] == "night_sky").unwrap();
+        assert_eq!(night["title"], "Night sky");
+        assert_eq!(night["category_label"], "Ambient");
+        assert_eq!(night["category"], "Ambient", "o valor de filtro não muda");
+        assert!(night["description"].as_str().unwrap().starts_with("A dense star field"));
+        let params = night["params"].as_array().unwrap();
+        assert!(params.iter().any(|p| p["description"] == "Amount and brightness of the stars"), "{params:?}");
+        assert!(params.iter().any(|p| p["name"] == "stars"), "nome do parâmetro não muda");
+        let tpl = TEMPLATES.iter().find(|t| t.id == "ondas").unwrap();
+        assert_eq!(template_title(tpl), "Template · Waves");
+        let src = localize_source("ondas", tpl.source);
+        assert!(src.contains("-- How many wave lines") && !src.contains("Quantas linhas de onda"));
+        assert_eq!(src.lines().count(), tpl.source.lines().count(), "só a descrição muda");
+        assert_eq!(crate::desktop::tray::wallpaper_title("night_sky"), "Night sky");
+        assert_eq!(crate::i18n::active_locale(), "en-US");
+        crate::i18n::set_active("pt-BR");
+    }
+
+    #[test]
+    fn localizing_param_comments_is_the_identity_in_the_source_language() {
+        // Nos testes o idioma ativo é o pt-BR: nada muda, byte a byte.
+        for e in CATALOG.iter().filter(|e| e.kind == Kind::Shader) {
+            assert_eq!(localize_source(e.id, e.source), e.source, "{}", e.id);
+        }
+        for t in TEMPLATES {
+            assert_eq!(localize_source(t.id, t.source), t.source, "{}", t.id);
+        }
+    }
+
+    #[test]
+    fn a_translation_rewrites_only_the_description_and_keeps_the_rest_of_the_line() {
+        let fake = |k: &str| (k == "param.x.brilho").then(|| "Brightness".to_string());
+        assert_eq!(localize_param_line_with("x", "// param: brilho 0.3 2 1 -- Brilho geral\n", fake), "// param: brilho 0.3 2 1 -- Brightness\n");
+        assert_eq!(localize_param_line_with("x", "  // param: brilho 0.3 2 1 -- Brilho geral\r\n", fake), "  // param: brilho 0.3 2 1 -- Brightness\r\n");
+        assert_eq!(localize_param_line_with("x", "// param: brilho 0.3 2 1 -- Brilho geral", fake), "// param: brilho 0.3 2 1 -- Brightness");
+        // outra chave, linha sem descrição e código comum não mudam
+        assert_eq!(localize_param_line_with("x", "// param: outro 0 1 0 -- Texto\n", fake), "// param: outro 0 1 0 -- Texto\n");
+        assert_eq!(localize_param_line_with("x", "// param: brilho 0.3 2 1\n", fake), "// param: brilho 0.3 2 1\n");
+        assert_eq!(localize_param_line_with("x", "float a = 1; // param: brilho 0 -- x\n", fake), "float a = 1; // param: brilho 0 -- x\n");
     }
 }
 

@@ -1873,7 +1873,10 @@ impl Engine {
                 "window.onI18n && window.onI18n({});",
                 crate::i18n::bundle_json(&self.config.language)
             ));
+            // Títulos, descrições e parâmetros dos wallpapers embutidos vêm do motor já no idioma novo.
+            studio.eval_script(&format!("window.onCatalog && window.onCatalog({});", crate::wallpaper::catalog::catalog_json()));
         }
+        self.refresh_tray_info();
     }
 
     fn notify_performance(&self) {

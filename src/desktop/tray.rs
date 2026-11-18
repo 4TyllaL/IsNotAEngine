@@ -50,7 +50,7 @@ pub fn wallpaper_title(path_or_id: &str) -> String {
         return crate::wallpaper::factory::title(path_or_id).unwrap_or_else(|| path_or_id.trim_start_matches(crate::wallpaper::factory::PREFIX).to_string());
     }
     match crate::wallpaper::catalog::resolve(path_or_id) {
-        Some(e) => e.title.to_string(),
+        Some(e) => crate::wallpaper::catalog::title_of(e),
         None => std::path::Path::new(path_or_id)
             .file_stem()
             .map(|s| s.to_string_lossy().into_owned())
@@ -179,7 +179,7 @@ pub fn show_tray_menu(hwnd: HWND, is_paused: bool, info: &TrayInfo) {
                     let _ = AppendMenuW(sub_menu, MF_SEPARATOR, 0, PCWSTR::null());
                 }
                 last_cat = e.category;
-                add(sub_menu, e.id, e.title);
+                add(sub_menu, e.id, &crate::wallpaper::catalog::title_of(e));
             }
             // Vídeos de fábrica (pasta `videos` do app).
             let videos = crate::wallpaper::factory::list();

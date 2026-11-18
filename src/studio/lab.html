@@ -127,6 +127,8 @@ function applyLabI18n() {
   document.querySelectorAll('[data-i18n]').forEach(el => { const s = M[el.dataset.i18n]; if (s != null) el.textContent = s; });
   document.querySelectorAll('[data-i18n-title]').forEach(el => { const s = M[el.getAttribute('data-i18n-title')]; if (s != null) el.title = s; });
   document.querySelectorAll('[data-i18n-rich]').forEach(el => { const s = M[el.dataset.i18nRich]; if (s != null) labRich(el, s); });
+  if (typeof fillTemplates === 'function' && applyLabI18n.once) fillTemplates();   // não na primeira chamada: o carregamento inicial já busca a lista
+  applyLabI18n.once = true;
   // O estado só é retraduzido enquanto ainda for o inicial ("pronto"); depois disso vale a última mensagem real.
   if (st.dataset.k === 'ready') st.querySelector('span').textContent = lt('labui.ready');
   $('#pp').textContent = paused ? lt('ui.resume') : lt('ui.pause');
@@ -243,14 +245,21 @@ $('#apply').onclick = async () => {
   if (path) { parent.postMessage({ lab: 'apply', path, values: pcurrent() }, '*'); setStatus('ok', lt('labui.applied')); }
 };
 
-fetch('/lab/list').then(r => r.json()).then(list => {
-  const groups = {};
-  for (const it of list) {
-    const g = it.group || 'Outros';
-    if (!groups[g]) { groups[g] = document.createElement('optgroup'); groups[g].label = g; $('#tpl').appendChild(groups[g]); }
-    const o = document.createElement('option'); o.value = it.id; o.textContent = it.title; if (it.description) o.title = it.description; groups[g].appendChild(o);
-  }
-}).catch(() => {});
+/* Modelos e shaders do catálogo: o motor manda título, descrição e grupo já no idioma ativo. Refeito quando o idioma muda. */
+function fillTemplates() {
+  fetch('/lab/list').then(r => r.json()).then(list => {
+    const keep = $('#tpl').value;
+    document.querySelectorAll('#tpl optgroup').forEach(g => g.remove());
+    const groups = {};
+    for (const it of list) {
+      const g = it.group || 'Outros';
+      if (!groups[g]) { groups[g] = document.createElement('optgroup'); groups[g].label = it.group_label || g; $('#tpl').appendChild(groups[g]); }
+      const o = document.createElement('option'); o.value = it.id; o.textContent = it.title; if (it.description) o.title = it.description; groups[g].appendChild(o);
+    }
+    $('#tpl').value = keep;
+  }).catch(() => {});
+}
+fillTemplates();
 $('#tpl').onchange = async e => {
   const id = e.target.value; if (!id) return;
   const r = await fetch('/lab/source/' + id);

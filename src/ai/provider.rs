@@ -352,7 +352,7 @@ fn u64_at(v: &Value, key: &str) -> u64 {
 }
 
 fn parse_claude(body: &Value) -> Result<Turn, String> {
-    let blocks = body.get("content").and_then(Value::as_array).ok_or("the reply has no content")?;
+    let blocks = body.get("content").and_then(Value::as_array).ok_or_else(|| crate::i18n::t("rs.prov_no_content"))?;
     let mut text = String::new();
     let mut calls = Vec::new();
     for b in blocks {
@@ -385,9 +385,9 @@ fn parse_claude(body: &Value) -> Result<Turn, String> {
 
 fn parse_gemini(body: &Value) -> Result<Turn, String> {
     if let Some(reason) = body.pointer("/promptFeedback/blockReason").and_then(Value::as_str) {
-        return Err(format!("Gemini blocked the request ({reason})"));
+        return Err(crate::i18n::tf("rs.prov_gemini_blocked", &[("reason", reason)]));
     }
-    let cand = body.pointer("/candidates/0").ok_or("Gemini returned no candidates")?;
+    let cand = body.pointer("/candidates/0").ok_or_else(|| crate::i18n::t("rs.prov_gemini_none"))?;
     let content = cand.get("content").cloned().unwrap_or_else(|| json!({"role": "model", "parts": []}));
     let parts = content.get("parts").and_then(Value::as_array).cloned().unwrap_or_default();
     let mut text = String::new();
@@ -423,8 +423,8 @@ fn parse_gemini(body: &Value) -> Result<Turn, String> {
 }
 
 fn parse_openrouter(body: &Value) -> Result<Turn, String> {
-    let choice = body.pointer("/choices/0").ok_or("the reply has no choices")?;
-    let msg = choice.get("message").ok_or("the reply has no message")?;
+    let choice = body.pointer("/choices/0").ok_or_else(|| crate::i18n::t("rs.prov_no_choices"))?;
+    let msg = choice.get("message").ok_or_else(|| crate::i18n::t("rs.prov_no_message"))?;
     let text = msg.get("content").and_then(Value::as_str).unwrap_or("").to_string();
     let calls: Vec<Call> = msg
         .get("tool_calls")

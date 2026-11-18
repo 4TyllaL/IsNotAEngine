@@ -853,6 +853,7 @@ fn choose_wallpaper_file(hwnd: HWND) -> Option<String> {
         let mut file_buf = [0u16; 1024];
         let filter: Vec<u16> =
             "Todos os Formatos Suportados (*.hlsl;*.glsl;*.png;*.jpg;*.webp;*.livewallpaper;*.mp4;*.webm;*.html)\0*.hlsl;*.glsl;*.frag;*.png;*.jpg;*.jpeg;*.bmp;*.webp;*.tif;*.tiff;*.livewallpaper;*.mp4;*.webm;*.wmv;*.mov;*.avi;*.mkv;*.html;*.htm\0Imagens (*.png;*.jpg;*.webp;*.bmp;*.tif)\0*.png;*.jpg;*.jpeg;*.bmp;*.webp;*.tif;*.tiff\0Shaders HLSL (*.hlsl)\0*.hlsl\0Shadertoy GLSL (*.glsl;*.frag)\0*.glsl;*.frag\0Pacotes LiveWallpaper (*.livewallpaper)\0*.livewallpaper\0Vídeos (*.mp4;*.webm;*.mov)\0*.mp4;*.webm;*.wmv;*.mov;*.avi;*.mkv\0Web Wallpapers (*.html;*.htm)\0*.html;*.htm\0Todos os arquivos (*.*)\0*.*\0\0"
+                .replacen("Todos os Formatos Suportados", &crate::i18n::t("rs.dlg_all_formats"), 1)
                 .encode_utf16()
                 .collect();
 
@@ -977,23 +978,23 @@ fn handle_lab(route: &str, query: &str, body: &[u8]) -> Resp {
             // Modelos de partida (com parâmetros descritos) primeiro, depois os shaders do catálogo.
             let mut items: Vec<_> = catalog::TEMPLATES
                 .iter()
-                .map(|t| serde_json::json!({ "id": format!("tpl:{}", t.id), "title": t.title, "group": "Modelos", "description": t.description }))
+                .map(|t| serde_json::json!({ "id": format!("tpl:{}", t.id), "title": catalog::template_title(t), "group": "Modelos", "group_label": crate::i18n::t("rs.lab_group_templates"), "description": catalog::template_description(t) }))
                 .collect();
             items.extend(
                 catalog::CATALOG
                     .iter()
                     .filter(|e| e.kind == catalog::Kind::Shader)
-                    .map(|e| serde_json::json!({ "id": e.id, "title": e.title, "group": "Catálogo" })),
+                    .map(|e| serde_json::json!({ "id": e.id, "title": catalog::title_of(e), "group": "Catálogo", "group_label": crate::i18n::t("rs.lab_group_catalog") })),
             );
             respond(200, "application/json", Cow::Owned(serde_json::to_vec(&items).unwrap_or_default()))
         }
         other => {
             let source = other.strip_prefix("source/").and_then(|id| match id.strip_prefix("tpl:") {
-                Some(t) => catalog::TEMPLATES.iter().find(|x| x.id == t).map(|x| x.source),
-                None => catalog::find(id).filter(|e| e.kind == catalog::Kind::Shader).map(|e| e.source),
+                Some(t) => catalog::TEMPLATES.iter().find(|x| x.id == t).map(|x| catalog::localize_source(x.id, x.source)),
+                None => catalog::find(id).filter(|e| e.kind == catalog::Kind::Shader).map(|e| catalog::localize_source(e.id, e.source)),
             });
             match source {
-                Some(src) => text(200, src.to_string()),
+                Some(src) => text(200, src),
                 None => text(404, "404".into()),
             }
         }

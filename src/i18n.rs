@@ -304,7 +304,7 @@ pub fn missing_keys(source: &Messages, have: &Messages) -> Vec<String> {
 
 /// Textos do idioma ativo para o que o motor mostra ao usuário (menu da bandeja, mensagens de erro enviadas ao Studio).
 /// Antes de `set_active` (e nos testes) vale o `pt-BR`, a fonte: o comportamento é determinístico.
-static ACTIVE: std::sync::RwLock<Option<Messages>> = std::sync::RwLock::new(None);
+static ACTIVE: std::sync::RwLock<Option<(String, Messages)>> = std::sync::RwLock::new(None);
 
 /// Fonte (`pt-BR`) lida uma vez: reserva quando o idioma ativo não tem a chave.
 fn source_messages() -> &'static Messages {
@@ -317,17 +317,32 @@ pub fn set_active(pref: &str) {
     let dir = user_dir();
     let locale = resolve(pref, &system_locale(), &dir);
     let messages = messages_for(&locale, &dir);
-    *ACTIVE.write().unwrap_or_else(|e| e.into_inner()) = Some(messages);
+    *ACTIVE.write().unwrap_or_else(|e| e.into_inner()) = Some((locale, messages));
+}
+
+/// Idioma efetivo dos textos do motor (`pt-BR` antes de `set_active`).
+pub fn active_locale() -> String {
+    ACTIVE.read().unwrap_or_else(|e| e.into_inner()).as_ref().map(|(l, _)| l.clone()).unwrap_or_else(|| SOURCE_LOCALE.to_string())
+}
+
+/// Texto da chave no idioma ativo, se existir (ativo, depois a fonte pt-BR). `None` para chave desconhecida.
+pub fn lookup(key: &str) -> Option<String> {
+    if let Some((_, m)) = ACTIVE.read().unwrap_or_else(|e| e.into_inner()).as_ref()
+        && let Some(s) = m.get(key)
+    {
+        return Some(s.clone());
+    }
+    source_messages().get(key).cloned()
+}
+
+/// Como [`t`], mas devolve `default` (e não a chave) quando a chave não existe: para dados que têm texto próprio.
+pub fn t_or(key: &str, default: &str) -> String {
+    lookup(key).unwrap_or_else(|| default.to_string())
 }
 
 /// Texto da chave no idioma ativo (reserva: pt-BR; sem nada: a própria chave).
 pub fn t(key: &str) -> String {
-    if let Some(m) = ACTIVE.read().unwrap_or_else(|e| e.into_inner()).as_ref()
-        && let Some(s) = m.get(key)
-    {
-        return s.clone();
-    }
-    source_messages().get(key).cloned().unwrap_or_else(|| key.to_string())
+    lookup(key).unwrap_or_else(|| key.to_string())
 }
 
 /// Como [`t`], trocando cada `{nome}` pelo valor de `vars`.
@@ -397,8 +412,12 @@ mod tests {
         assert!(used.len() > 100, "extração falhou: só {} chaves", used.len());
         let missing: Vec<_> = used.iter().filter(|k| !pt.contains_key(*k)).collect();
         assert!(missing.is_empty(), "chaves do Studio sem texto no catálogo: {missing:?}");
-        // As chaves `rs.*` são do motor (Rust), conferidas por outro teste.
-        let unused: Vec<_> = pt.keys().filter(|k| !used.contains(*k) && !k.starts_with("rs.")).collect();
+        // `rs.*` é do motor (Rust, conferido por outro teste); `wp.*`, `tpl.*`, `param.*` e `cat.*` descrevem os wallpapers
+        // embutidos e chegam ao Studio já traduzidos pelo Rust (conferidos no teste de `catalog.rs`).
+        let unused: Vec<_> = pt
+            .keys()
+            .filter(|k| !used.contains(*k) && !["rs.", "wp.", "tpl.", "param.", "cat."].iter().any(|p| k.starts_with(p)))
+            .collect();
         assert!(unused.is_empty(), "chaves no catálogo que o Studio não usa: {unused:?}");
     }
 
