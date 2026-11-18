@@ -916,25 +916,25 @@
 <div class="app">
   <aside>
     <div class="brand" title="IsNotAEngine Studio"><svg aria-hidden="true" viewBox="0 0 256 256"> <defs> <linearGradient id="lgT" x1="0" y1="0" x2="0.4" y2="1"> <stop offset="0" stop-color="#231a46"/><stop offset="1" stop-color="#0b0b14"/> </linearGradient> <radialGradient id="lgG" cx="0.59" cy="0.42" r="0.42"> <stop offset="0" stop-color="#ff7a59" stop-opacity=".55"/><stop offset="1" stop-color="#ff7a59" stop-opacity="0"/> </radialGradient> <linearGradient id="lgS" x1="0" y1="0" x2="0" y2="1"> <stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#ff5e7e"/> </linearGradient> <linearGradient id="lg1" x1="0" y1="0" x2="1" y2="0"> <stop offset="0" stop-color="#5b4bff"/><stop offset="1" stop-color="#9a6bff"/> </linearGradient> <linearGradient id="lg2" x1="0" y1="0" x2="1" y2="0"> <stop offset="0" stop-color="#c13cff"/><stop offset="1" stop-color="#ff3d8b"/> </linearGradient> <linearGradient id="lg3" x1="0" y1="0" x2="1" y2="0"> <stop offset="0" stop-color="#ff4d6d"/><stop offset="1" stop-color="#ff9a3d"/> </linearGradient> <clipPath id="lgC"><rect x="8" y="8" width="240" height="240" rx="58"/></clipPath> </defs> <rect x="8" y="8" width="240" height="240" rx="58" fill="url(#lgT)"/> <g clip-path="url(#lgC)"> <rect width="256" height="256" fill="url(#lgG)"/> <circle cx="152" cy="110" r="40" fill="url(#lgS)"/> <path d="M0 150 C 40 122, 86 122, 128 146 S 214 172, 256 140 V256 H0Z" fill="url(#lg1)"/> <path d="M0 180 C 46 156, 96 160, 136 182 S 214 204, 256 178 V256 H0Z" fill="url(#lg2)"/> <path d="M0 212 C 52 192, 104 198, 146 214 S 220 230, 256 212 V256 H0Z" fill="url(#lg3)"/> </g> <rect x="9" y="9" width="238" height="238" rx="57" fill="none" stroke="#ffffff" stroke-opacity=".10" stroke-width="2"/> </svg><div><b>IsNot<em>A</em>Engine</b><small>Studio</small></div></div>
-    <div class="nav-title">Explorar</div>
+    <div class="nav-title" data-i18n="nav.explorar">Explorar</div>
     <button class="nav active" data-view="gallery">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>
-      <span>Início · Galeria</span></button>
+      <span data-i18n="nav.inicio_galeria">Início · Galeria</span></button>
     <button class="nav" data-view="create">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3l1.9 4.8L18.7 9.7l-4.8 1.9L12 16.4l-1.9-4.8L5.3 9.7l4.8-1.9z"/><path d="M19 16v4M17 18h4"/></svg>
-      <span>Criar &amp; IA</span></button>
+      <span data-i18n="nav.criar_ia">Criar &amp; IA</span></button>
     <button class="nav" data-view="lab">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 15h9"/></svg>
       <span>Shader Lab</span></button>
     <button class="nav" data-view="settings">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>
-      <span>Ajustes</span></button>
+      <span data-i18n="nav.ajustes">Ajustes</span></button>
     <div class="side-foot">
       <button class="nav" data-view="about">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
-        <span>Sobre</span></button>
+        <span data-i18n="nav.sobre">Sobre</span></button>
       <div class="engine-card" hidden>
-        <div class="status" id="status"><b><i></i><span>Rodando</span></b><small id="statusFps"></small></div>
+        <div class="status" id="status"><b><i></i><span data-i18n="nav.rodando">Rodando</span></b><small id="statusFps"></small></div>
       </div>
     </div>
   </aside>
@@ -947,7 +947,7 @@
           <div class="stage-top">
             <div class="stage-top-left">
               <span class="page-h">IsNotAEngine</span>
-              <span class="tag" id="stageTag">Prévia ao vivo</span>
+              <span class="tag" id="stageTag" data-i18n="gallery.previa_ao_vivo">Prévia ao vivo</span>
             </div>
           </div>
 
@@ -956,37 +956,37 @@
             <h1 id="dTitle"></h1>
             <p id="dDesc"></p>
             <div class="badges" id="dBadges" hidden></div>
-            <div class="hero-mon-status" id="heroMonStatus" hidden><i></i><span id="heroMonStatusTxt">Tela 1</span></div>
+            <div class="hero-mon-status" id="heroMonStatus" hidden><i></i><span id="heroMonStatusTxt" data-i18n="gallery.tela_1">Tela 1</span></div>
           </div>
 
           <div class="hero-bottom">
             <div class="bottom-head">
               <div class="cta-zone">
-                <button class="btn cta-primary" id="applyBtn">Aplicar</button>
-                <button class="btn cta-pill" id="applyAllBtn" title="Aplicar em todos os monitores">Aplicar em todos</button>
+                <button class="btn cta-primary" id="applyBtn" data-i18n="gallery.aplicar">Aplicar</button>
+                <button class="btn cta-pill" id="applyAllBtn" title="Aplicar em todos os monitores" data-i18n-title="gallery.aplicar_em_todos_os_monitore" data-i18n="gallery.aplicar_em_todos">Aplicar em todos</button>
                 <div class="hero-tools">
-                  <button class="btn tool" id="freezeBtn" hidden title="Congelar em 4K: renderiza este shader como imagem estática, igual na tela e com 0% de GPU" aria-label="Congelar em 4K"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9"/></svg></button>
-                  <button class="btn tool" id="renameBtn" hidden title="Renomear este wallpaper" aria-label="Renomear este wallpaper"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button>
-                  <button class="btn tool danger" id="removeBtn" hidden title="Remover (vai para a Lixeira)" aria-label="Remover este wallpaper"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span class="lbl"></span></button>
+                  <button class="btn tool" id="freezeBtn" hidden title="Congelar em 4K: renderiza este shader como imagem estática, igual na tela e com 0% de GPU" aria-label="Congelar em 4K" data-i18n-aria="gallery.congelar_em_4k" data-i18n-title="gallery.congelar_em_4k_renderiza_est"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9"/></svg></button>
+                  <button class="btn tool" id="renameBtn" hidden title="Renomear este wallpaper" aria-label="Renomear este wallpaper" data-i18n-aria="gallery.renomear_este_wallpaper_2" data-i18n-title="gallery.renomear_este_wallpaper"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button>
+                  <button class="btn tool danger" id="removeBtn" hidden title="Remover (vai para a Lixeira)" aria-label="Remover este wallpaper" data-i18n-aria="gallery.remover_este_wallpaper" data-i18n-title="gallery.remover_vai_para_a_lixeira"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span class="lbl"></span></button>
                 </div>
               </div>
               <div class="cat-filters">
                 <div class="search-wrap">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-                  <input class="search" id="search" placeholder="Buscar…" spellcheck="false">
+                  <input class="search" id="search" placeholder="Buscar…" spellcheck="false" data-i18n-placeholder="gallery.buscar">
                 </div>
                 <div class="c-drop" id="filterDrop">
-                  <button type="button" class="filter-icon-btn" id="filterBtn" title="Filtrar por tipo e categoria" aria-label="Filtrar catálogo">
+                  <button type="button" class="filter-icon-btn" id="filterBtn" title="Filtrar por tipo e categoria" aria-label="Filtrar catálogo" data-i18n-aria="gallery.filtrar_catalogo" data-i18n-title="gallery.filtrar_por_tipo_e_categoria">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
                     <i class="filter-dot" id="filterDot"></i>
                   </button>
                   <div class="filter-popover" id="filterPopover">
                     <div class="fp-sec">
-                      <div class="fp-head"><span>Tipo</span><button type="button" class="fp-clear" id="filterClearBtn" hidden>Limpar</button></div>
+                      <div class="fp-head"><span data-i18n="gallery.tipo">Tipo</span><button type="button" class="fp-clear" id="filterClearBtn" hidden data-i18n="gallery.limpar">Limpar</button></div>
                       <div class="fp-chips" id="typeDropMenu"></div>
                     </div>
                     <div class="fp-sec">
-                      <div class="fp-head"><span>Categoria</span></div>
+                      <div class="fp-head"><span data-i18n="gallery.categoria">Categoria</span></div>
                       <div class="fp-chips" id="catDropMenu"></div>
                     </div>
                   </div>
@@ -995,16 +995,16 @@
             </div>
 
             <div class="cat-carousel">
-              <button class="cat-nav" id="catPrev" title="Passar para a esquerda" aria-label="Anterior">
+              <button class="cat-nav" id="catPrev" title="Passar para a esquerda" aria-label="Anterior" data-i18n-aria="gallery.anterior" data-i18n-title="gallery.passar_para_a_esquerda">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
               </button>
               <div class="grid" id="grid"></div>
-              <button class="cat-nav" id="catNext" title="Passar para a direita" aria-label="Próximo">
+              <button class="cat-nav" id="catNext" title="Passar para a direita" aria-label="Próximo" data-i18n-aria="gallery.proximo" data-i18n-title="gallery.passar_para_a_direita">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
               </button>
             </div>
-            <button type="button" class="scroll-cue" id="scrollDownBtn" title="Rolar para ver o catálogo completo em grade">
-              <span>Explorar catálogo em grade</span>
+            <button type="button" class="scroll-cue" id="scrollDownBtn" title="Rolar para ver o catálogo completo em grade" data-i18n-title="gallery.rolar_para_ver_o_catalogo_co">
+              <span data-i18n="gallery.explorar_catalogo_em_grade">Explorar catálogo em grade</span>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
             </button>
           </div>
@@ -1015,16 +1015,16 @@
         <div class="fg-toolbar">
           <div class="fg-head">
             <div class="fg-title">
-              <h2>Catálogo Completo</h2>
+              <h2 data-i18n="gallery.catalogo_completo">Catálogo Completo</h2>
               <span id="fgCount"></span>
             </div>
             <div class="fg-controls">
               <div class="chips" id="typeChips"></div>
               <div class="fg-search-wrap">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-                <input class="fg-search" id="fgSearch" placeholder="Buscar no catálogo…" spellcheck="false">
+                <input class="fg-search" id="fgSearch" placeholder="Buscar no catálogo…" spellcheck="false" data-i18n-placeholder="gallery.buscar_no_catalogo">
               </div>
-              <button type="button" class="btn" id="backToStageBtn" title="Voltar ao palco ao vivo">↑ Palco</button>
+              <button type="button" class="btn" id="backToStageBtn" title="Voltar ao palco ao vivo" data-i18n-title="gallery.voltar_ao_palco_ao_vivo" data-i18n="gallery.palco">↑ Palco</button>
             </div>
           </div>
           <div class="fg-filters-row">
@@ -1035,95 +1035,95 @@
       </div>
     </section>
 
-    <button class="dock-open-btn" id="dockOpenBtn" title="Painel e configurações" aria-label="Abrir configurações">
+    <button class="dock-open-btn" id="dockOpenBtn" title="Painel e configurações" aria-label="Abrir configurações" data-i18n-aria="app.abrir_configuracoes" data-i18n-title="app.painel_e_configuracoes">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
     </button>
 
-    <aside class="dock" id="rightDock" aria-label="Painel de telas e configurações">
+    <aside class="dock" id="rightDock" aria-label="Painel de telas e configurações" data-i18n-aria="app.painel_de_telas_e_configurac">
       <div class="dock-head">
         <div class="dock-av" id="dockAv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><i></i></div>
         <div class="dock-user">
-          <b id="dockStatusTitle">Motor Ativo</b>
+          <b id="dockStatusTitle" data-i18n="dock.motor_ativo">Motor Ativo</b>
           <small id="dockStatusSub">DirectX 11 · Online</small>
         </div>
-        <button class="icon-btn" id="pauseBtn" title="Pausar / Retomar motor"></button>
-        <button class="icon-btn" id="dockSsBtn" title="Iniciar proteção de tela viva agora" aria-label="Iniciar proteção de tela">
+        <button class="icon-btn" id="pauseBtn" title="Pausar / Retomar motor" data-i18n-title="dock.pausar_retomar_motor"></button>
+        <button class="icon-btn" id="dockSsBtn" title="Iniciar proteção de tela viva agora" aria-label="Iniciar proteção de tela" data-i18n-aria="dock.iniciar_protecao_de_tela" data-i18n-title="dock.iniciar_protecao_de_tela_viv">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
         </button>
-        <button class="icon-btn" id="dockCloseBtn" title="Recolher barra lateral" aria-label="Recolher barra lateral">
+        <button class="icon-btn" id="dockCloseBtn" title="Recolher barra lateral" aria-label="Recolher barra lateral" data-i18n-aria="dock.recolher_barra_lateral_2" data-i18n-title="dock.recolher_barra_lateral">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 7l5 5-5 5M6 17V7"/></svg>
         </button>
       </div>
       <div class="dock-tabs">
-        <button class="active" data-dtab="monitors" title="Telas, aparência e interação da cena">Telas &amp; Cena</button>
-        <button data-dtab="rotation" title="Proteção de tela, Playlist e Agenda">Rotação</button>
-        <button data-dtab="settings" title="Desempenho, energia e sistema">Motor</button>
+        <button class="active" data-dtab="monitors" title="Telas, aparência e interação da cena" data-i18n-title="dock.telas_aparencia_e_interacao" data-i18n="dock.telas_cena">Telas &amp; Cena</button>
+        <button data-dtab="rotation" title="Proteção de tela, Playlist e Agenda" data-i18n-title="dock.protecao_de_tela_playlist_e" data-i18n="dock.rotacao">Rotação</button>
+        <button data-dtab="settings" title="Desempenho, energia e sistema" data-i18n-title="dock.desempenho_energia_e_sistema" data-i18n="dock.motor">Motor</button>
       </div>
       <div class="dock-body">
         <div class="dock-pane active" id="dpane-monitors">
-          <h3>Disposição das Telas <span id="monHint"></span></h3>
+          <h3><span data-i18n="dock.disposicao_das_telas">Disposição das Telas</span> <span id="monHint"></span></h3>
           <div class="monitors" id="monitors"></div>
-          <h3>Ativo por Monitor</h3>
+          <h3 data-i18n="dock.ativo_por_monitor">Ativo por Monitor</h3>
           <div class="inuse" id="inUse"></div>
-          <div class="tune" id="tune" hidden aria-label="Ajustes do wallpaper selecionado"></div>
+          <div class="tune" id="tune" hidden aria-label="Ajustes do wallpaper selecionado" data-i18n-aria="dock.ajustes_do_wallpaper_selecio"></div>
 
-          <div class="group-title">Cena &amp; Interação</div>
+          <div class="group-title" data-i18n="dock.cena_interacao">Cena &amp; Interação</div>
           <div class="group">
-            <div class="row col-row" title="Multiplicador de tempo dos shaders.">
-              <div class="row-top"><div class="t">Velocidade das animações</div><span class="val" id="speedVal" style="width:auto;font-size:11.5px"></span></div>
+            <div class="row col-row" title="Multiplicador de tempo dos shaders." data-i18n-title="dock.multiplicador_de_tempo_dos_s">
+              <div class="row-top"><div class="t" data-i18n="dock.velocidade_das_animacoes">Velocidade das animações</div><span class="val" id="speedVal" style="width:auto;font-size:11.5px"></span></div>
               <input type="range" id="speed" min="0.1" max="3" step="0.05">
             </div>
-            <div class="row col-row" title="Automático mantém as cores originais de cada wallpaper.">
-              <div class="t">Cor de destaque</div>
+            <div class="row col-row" title="Automático mantém as cores originais de cada wallpaper." data-i18n-title="dock.automatico_mantem_as_cores_o">
+              <div class="t" data-i18n="dock.cor_de_destaque">Cor de destaque</div>
               <div class="swatches" id="swatches"></div>
             </div>
-            <div class="row" title="Camadas seguem levemente o cursor."><div><div class="t">Parallax com o mouse</div><div class="d">Camadas seguem levemente o cursor.</div></div>
+            <div class="row" title="Camadas seguem levemente o cursor." data-i18n-title="dock.camadas_seguem_levemente_o_c"><div><div class="t" data-i18n="dock.parallax_com_o_mouse">Parallax com o mouse</div><div class="d" data-i18n="dock.camadas_seguem_levemente_o_c_2">Camadas seguem levemente o cursor.</div></div>
               <label class="switch"><input type="checkbox" id="parallax"><span></span></label></div>
-            <div class="row" title="Shaders interativos reagem ao cursor."><div><div class="t">Interação com o mouse</div><div class="d">Shaders interativos reagem ao cursor.</div></div>
+            <div class="row" title="Shaders interativos reagem ao cursor." data-i18n-title="dock.shaders_interativos_reagem_a"><div><div class="t" data-i18n="dock.interacao_com_o_mouse">Interação com o mouse</div><div class="d" data-i18n="dock.shaders_interativos_reagem_a_2">Shaders interativos reagem ao cursor.</div></div>
               <label class="switch"><input type="checkbox" id="mouse"><span></span></label></div>
           </div>
         </div>
 
         <div class="dock-pane" id="dpane-rotation">
-          <div class="group-title">Proteção de tela viva (Windows)</div>
+          <div class="group-title" data-i18n="dock.protecao_de_tela_viva_window">Proteção de tela viva (Windows)</div>
           <div class="group" id="screensaverGroup">
-            <div class="row"><div><div class="t">Proteção de tela viva</div><div class="d">Entra em tela cheia animada quando o PC fica ocioso.</div></div>
-              <div style="display:flex;align-items:center;gap:6px"><button class="btn" id="ssTest" style="padding:4px 9px;font-size:11px">Testar</button><label class="switch"><input type="checkbox" id="ssEnabled"><span></span></label></div></div>
-            <div class="row col-row"><div class="t">Ativar após inatividade</div>
+            <div class="row"><div><div class="t" data-i18n="dock.protecao_de_tela_viva">Proteção de tela viva</div><div class="d" data-i18n="dock.entra_em_tela_cheia_animada">Entra em tela cheia animada quando o PC fica ocioso.</div></div>
+              <div style="display:flex;align-items:center;gap:6px"><button class="btn" id="ssTest" style="padding:4px 9px;font-size:11px" data-i18n="dock.testar">Testar</button><label class="switch"><input type="checkbox" id="ssEnabled"><span></span></label></div></div>
+            <div class="row col-row"><div class="t" data-i18n="dock.ativar_apos_inatividade">Ativar após inatividade</div>
               <div class="seg" id="ssIdle"><button data-v="1">1m</button><button data-v="3">3m</button><button data-v="5">5m</button><button data-v="10">10m</button><button data-v="15">15m</button><button data-v="30">30m</button></div></div>
-            <div class="row col-row"><div class="t">Cena da proteção de tela</div>
+            <div class="row col-row"><div class="t" data-i18n="dock.cena_da_protecao_de_tela">Cena da proteção de tela</div>
               <select class="search" id="ssWallpaper" style="width:100%;padding:6px 10px"></select></div>
-            <div class="row"><div><div class="t">Exigir senha ao sair</div><div class="d">Trava o Windows (Win + L) ao sair da proteção de tela.</div></div>
+            <div class="row"><div><div class="t" data-i18n="dock.exigir_senha_ao_sair">Exigir senha ao sair</div><div class="d" data-i18n="dock.trava_o_windows_win_l_ao_sai">Trava o Windows (Win + L) ao sair da proteção de tela.</div></div>
               <label class="switch"><input type="checkbox" id="ssLock"><span></span></label></div>
           </div>
 
-          <div class="group-title">Playlist e rotação por monitor</div>
+          <div class="group-title" data-i18n="dock.playlist_e_rotacao_por_monit">Playlist e rotação por monitor</div>
           <div class="group" id="playlistGroup">
-            <div class="row"><div><div class="t">Playlist automática</div><div class="d">Troca o wallpaper sozinho por intervalo.</div></div>
+            <div class="row"><div><div class="t" data-i18n="dock.playlist_automatica">Playlist automática</div><div class="d" data-i18n="dock.troca_o_wallpaper_sozinho_po">Troca o wallpaper sozinho por intervalo.</div></div>
               <label class="switch"><input type="checkbox" id="plEnabled"><span></span></label></div>
-            <div class="row col-row"><div class="t">Trocar a cada</div>
+            <div class="row col-row"><div class="t" data-i18n="dock.trocar_a_cada">Trocar a cada</div>
               <div class="seg" id="plInterval"><button data-v="1">1m</button><button data-v="5">5m</button><button data-v="10">10m</button><button data-v="30">30m</button><button data-v="60">1h</button></div></div>
-            <div class="row"><div><div class="t">Ordem aleatória</div></div>
+            <div class="row"><div><div class="t" data-i18n="dock.ordem_aleatoria">Ordem aleatória</div></div>
               <label class="switch"><input type="checkbox" id="plShuffle"><span></span></label></div>
-            <div class="row col-row"><div class="t">Transição</div>
-              <div class="seg" id="plFade"><button data-v="0">Direta</button><button data-v="600">Rápida</button><button data-v="1200">Suave</button><button data-v="2400">Lenta</button></div></div>
-            <div class="row col-row"><div class="t">Fila configurada para</div>
+            <div class="row col-row"><div class="t" data-i18n="dock.transicao">Transição</div>
+              <div class="seg" id="plFade"><button data-v="0" data-i18n="dock.direta">Direta</button><button data-v="600" data-i18n="dock.rapida">Rápida</button><button data-v="1200" data-i18n="dock.suave">Suave</button><button data-v="2400" data-i18n="dock.lenta">Lenta</button></div></div>
+            <div class="row col-row"><div class="t" data-i18n="dock.fila_configurada_para">Fila configurada para</div>
               <div class="seg" id="plScope"></div></div>
             <div class="row col-row">
-              <div class="row-top"><div class="t">Itens da fila</div><small id="plCount" style="color:var(--muted);font-size:10.5px"></small></div>
-              <div class="d" id="plHint">Nenhum marcado = todos os shaders do catálogo.</div>
+              <div class="row-top"><div class="t" data-i18n="dock.itens_da_fila">Itens da fila</div><small id="plCount" style="color:var(--muted);font-size:10.5px"></small></div>
+              <div class="d" id="plHint" data-i18n="dock.nenhum_marcado_todos_os_shad">Nenhum marcado = todos os shaders do catálogo.</div>
               <div class="chips pl-items-box" id="plItems"></div>
             </div>
           </div>
 
-          <div class="group-title">Agenda por horário</div>
+          <div class="group-title" data-i18n="dock.agenda_por_horario">Agenda por horário</div>
           <div class="group" id="scheduleGroup">
-            <div class="row"><div><div class="t">Agenda por horário</div><div class="d">Troca em horários específicos do dia.</div></div>
+            <div class="row"><div><div class="t" data-i18n="dock.agenda_por_horario">Agenda por horário</div><div class="d" data-i18n="dock.troca_em_horarios_especifico">Troca em horários específicos do dia.</div></div>
               <label class="switch"><input type="checkbox" id="schEnabled"><span></span></label></div>
             <div class="row col-row">
               <div class="row-top">
-                <div class="t">Horários</div>
-                <div style="display:flex;gap:5px"><button class="btn" id="schPreset" style="padding:4px 8px;font-size:11px">Dia/Noite</button><button class="btn primary" id="schAdd" style="padding:4px 9px;font-size:11px">+ Horário</button></div>
+                <div class="t" data-i18n="dock.horarios">Horários</div>
+                <div style="display:flex;gap:5px"><button class="btn" id="schPreset" style="padding:4px 8px;font-size:11px" data-i18n="dock.dia_noite">Dia/Noite</button><button class="btn primary" id="schAdd" style="padding:4px 9px;font-size:11px" data-i18n="dock.horario">+ Horário</button></div>
               </div>
               <div id="schSlots" style="display:grid;gap:6px"></div>
             </div>
@@ -1131,39 +1131,40 @@
         </div>
 
         <div class="dock-pane" id="dpane-settings">
-          <div class="group-title">Desempenho e energia</div>
+          <div class="group-title" data-i18n="dock.desempenho_e_energia">Desempenho e energia</div>
           <div class="group">
-            <div class="row col-row" title="Menos quadros, menos GPU.">
-              <div class="t">Taxa de quadros (FPS)</div>
+            <div class="row col-row" title="Menos quadros, menos GPU." data-i18n-title="dock.menos_quadros_menos_gpu">
+              <div class="t" data-i18n="dock.taxa_de_quadros_fps">Taxa de quadros (FPS)</div>
               <div class="seg" id="fpsSeg"><button data-v="15">15</button><button data-v="30">30</button><button data-v="60">60</button><button data-v="144">144</button></div>
             </div>
-            <div class="row col-row" title="Consumo mínimo ao jogar em tela cheia.">
-              <div class="t">Modo desempenho</div>
-              <div class="seg" id="perfSeg"><button data-v="off">Desligado</button><button data-v="auto">Auto</button><button data-v="always">Sempre</button></div>
+            <div class="row col-row" title="Consumo mínimo ao jogar em tela cheia." data-i18n-title="dock.consumo_minimo_ao_jogar_em_t">
+              <div class="t" data-i18n="dock.modo_desempenho">Modo desempenho</div>
+              <div class="seg" id="perfSeg"><button data-v="off" data-i18n="dock.desligado">Desligado</button><button data-v="auto">Auto</button><button data-v="always" data-i18n="dock.sempre">Sempre</button></div>
             </div>
-            <div class="row"><div><div class="t">Pausar quando coberto</div><div class="d">Pausa monitores cobertos por janela maximizada/tela cheia.</div></div>
+            <div class="row"><div><div class="t" data-i18n="dock.pausar_quando_coberto">Pausar quando coberto</div><div class="d" data-i18n="dock.pausa_monitores_cobertos_por">Pausa monitores cobertos por janela maximizada/tela cheia.</div></div>
               <label class="switch"><input type="checkbox" id="covered"><span></span></label></div>
-            <div class="row"><div><div class="t">Pausar na bateria</div><div class="d">Economiza energia em notebooks.</div></div>
+            <div class="row"><div><div class="t" data-i18n="dock.pausar_na_bateria">Pausar na bateria</div><div class="d" data-i18n="dock.economiza_energia_em_noteboo">Economiza energia em notebooks.</div></div>
               <label class="switch"><input type="checkbox" id="battery"><span></span></label></div>
           </div>
-          <div class="group-title">Sistema</div>
+          <div class="group-title" data-i18n="dock.sistema">Sistema</div>
           <div class="group">
-            <div class="row"><div><div class="t">Wallpaper na tela de bloqueio</div><div class="d">Usa um quadro estático do wallpaper atual.</div></div>
+            <div class="row"><div><div class="t" data-i18n="dock.idioma">Idioma</div><div class="d" data-i18n="dock.idioma_desc">Idioma da interface. Outros idiomas podem ser traduzidos com a sua IA.</div></div><select class="search" id="langSel" aria-label="Idioma" data-i18n-aria="dock.idioma" style="max-width:150px"></select></div>
+            <div class="row"><div><div class="t" data-i18n="dock.wallpaper_na_tela_de_bloquei">Wallpaper na tela de bloqueio</div><div class="d" data-i18n="dock.usa_um_quadro_estatico_do_wa">Usa um quadro estático do wallpaper atual.</div></div>
               <label class="switch"><input type="checkbox" id="lockscreen"><span></span></label></div>
-            <div class="row"><div><div class="t">Iniciar com o Windows</div><div class="d">Abre o motor ao fazer login.</div></div>
+            <div class="row"><div><div class="t" data-i18n="dock.iniciar_com_o_windows">Iniciar com o Windows</div><div class="d" data-i18n="dock.abre_o_motor_ao_fazer_login">Abre o motor ao fazer login.</div></div>
               <label class="switch"><input type="checkbox" id="autostart"><span></span></label></div>
-            <div class="row"><div><div class="t">Mostrar console de log</div><div class="d">Janela de diagnóstico do motor.</div></div>
+            <div class="row"><div><div class="t" data-i18n="dock.mostrar_console_de_log">Mostrar console de log</div><div class="d" data-i18n="dock.janela_de_diagnostico_do_mot">Janela de diagnóstico do motor.</div></div>
               <label class="switch"><input type="checkbox" id="showConsole"><span></span></label></div>
           </div>
-          <div class="group-title">Dados</div>
+          <div class="group-title" data-i18n="dock.dados">Dados</div>
           <div class="group">
-            <div class="row"><div><div class="t">Pasta de dados</div><div class="d">Configuração, cache e importados.</div></div>
-              <button class="btn" id="folderBtn" style="padding:5px 10px;font-size:11.5px">Abrir pasta</button></div>
-            <div class="row"><div><div class="t">Restaurar configuração</div><div class="d">Volta opções aos padrões (salva backup antes).</div></div>
-              <button class="btn" id="resetBtn" style="padding:5px 10px;font-size:11.5px">Restaurar</button></div>
-            <div class="row"><div><div class="t">Tour de boas-vindas</div><div class="d">Rever apresentação do Studio.</div></div>
-              <button class="btn" id="tourBtn" style="padding:5px 10px;font-size:11.5px">Rever tour</button></div>
-            <div class="row col-row"><div><div class="t">Limpar caches</div><div class="d">Libera caches e rascunhos sem apagar wallpapers.</div></div>
+            <div class="row"><div><div class="t" data-i18n="dock.pasta_de_dados">Pasta de dados</div><div class="d" data-i18n="dock.configuracao_cache_e_importa">Configuração, cache e importados.</div></div>
+              <button class="btn" id="folderBtn" style="padding:5px 10px;font-size:11.5px" data-i18n="dock.abrir_pasta">Abrir pasta</button></div>
+            <div class="row"><div><div class="t" data-i18n="dock.restaurar_configuracao">Restaurar configuração</div><div class="d" data-i18n="dock.volta_opcoes_aos_padroes_sal">Volta opções aos padrões (salva backup antes).</div></div>
+              <button class="btn" id="resetBtn" style="padding:5px 10px;font-size:11.5px" data-i18n="dock.restaurar">Restaurar</button></div>
+            <div class="row"><div><div class="t" data-i18n="dock.tour_de_boas_vindas">Tour de boas-vindas</div><div class="d" data-i18n="dock.rever_apresentacao_do_studio">Rever apresentação do Studio.</div></div>
+              <button class="btn" id="tourBtn" style="padding:5px 10px;font-size:11.5px" data-i18n="dock.rever_tour">Rever tour</button></div>
+            <div class="row col-row"><div><div class="t" data-i18n="dock.limpar_caches">Limpar caches</div><div class="d" data-i18n="dock.libera_caches_e_rascunhos_se">Libera caches e rascunhos sem apagar wallpapers.</div></div>
               <div id="dataRows" style="display:grid;gap:6px;margin-top:4px"></div></div>
           </div>
         </div>
@@ -1174,22 +1175,22 @@
 
     <section class="view" id="view-create">
       <div class="settings">
-        <h2>Criar</h2>
-        <p class="lead">Escolha como fazer o seu wallpaper. Tudo o que você cria ou importa fica na lista "Seus wallpapers" abaixo, onde dá para aplicar, ajustar e remover.</p>
-        <div class="group-title">Como você quer criar?</div>
+        <h2 data-i18n="create.criar">Criar</h2>
+        <p class="lead" data-i18n="create.escolha_como_fazer_o_seu_wal">Escolha como fazer o seu wallpaper. Tudo o que você cria ou importa fica na lista "Seus wallpapers" abaixo, onde dá para aplicar, ajustar e remover.</p>
+        <div class="group-title" data-i18n="create.como_voce_quer_criar">Como você quer criar?</div>
         <div class="create-grid" id="createGrid">
-          <button class="create-card" id="ccAi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/></svg><b>Descrever para a IA</b><span>Diga o que você imagina; a IA escreve, olha o resultado e corrige. Usa a sua chave de API.</span></button>
-          <button class="create-card" id="ccLab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg><b>Escrever um shader</b><span>Editor com prévia ao vivo, controles de parâmetros e "Aplicar no desktop".</span></button>
-          <button class="create-card" id="ccShadertoy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M14 5l-4 14M4 8l-3 4 3 4M20 8l3 4-3 4"/></svg><b>Colar do Shadertoy</b><span>Converte um shader de passe único (sem texturas) e aplica.</span></button>
-          <button class="create-card" id="ccFile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><b>Importar arquivo</b><span>Shader .hlsl, página .html, vídeo, imagem ou pacote .livewallpaper. Também dá para arrastar para a janela.</span></button>
+          <button class="create-card" id="ccAi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/></svg><b data-i18n="create.descrever_para_a_ia">Descrever para a IA</b><span data-i18n="create.diga_o_que_voce_imagina_a_ia">Diga o que você imagina; a IA escreve, olha o resultado e corrige. Usa a sua chave de API.</span></button>
+          <button class="create-card" id="ccLab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg><b data-i18n="create.escrever_um_shader">Escrever um shader</b><span data-i18n="create.editor_com_previa_ao_vivo_co">Editor com prévia ao vivo, controles de parâmetros e "Aplicar no desktop".</span></button>
+          <button class="create-card" id="ccShadertoy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M14 5l-4 14M4 8l-3 4 3 4M20 8l3 4-3 4"/></svg><b data-i18n="create.colar_do_shadertoy">Colar do Shadertoy</b><span data-i18n="create.converte_um_shader_de_passe">Converte um shader de passe único (sem texturas) e aplica.</span></button>
+          <button class="create-card" id="ccFile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><b data-i18n="create.importar_arquivo">Importar arquivo</b><span data-i18n="create.shader_hlsl_pagina_html_vide">Shader .hlsl, página .html, vídeo, imagem ou pacote .livewallpaper. Também dá para arrastar para a janela.</span></button>
         </div>
-        <div class="group-title">Modelos para começar</div>
-        <div class="create-grid" id="tplGrid"><span class="d" style="color:var(--faint);font-size:12px">Carregando modelos…</span></div>
-        <div class="group-title">Seus wallpapers</div>
+        <div class="group-title" data-i18n="create.modelos_para_comecar">Modelos para começar</div>
+        <div class="create-grid" id="tplGrid"><span class="d" style="color:var(--faint);font-size:12px" data-i18n="create.carregando_modelos">Carregando modelos…</span></div>
+        <div class="group-title" data-i18n="create.seus_wallpapers">Seus wallpapers</div>
         <div class="group" id="mine"></div>
         <div id="draftsWrap" hidden>
-          <div class="group-title">Rascunhos da IA</div>
-          <p class="d" style="margin:0 4px 6px;color:var(--muted);font-size:12.5px">Códigos que a IA gerou e que não chegaram a ser salvos como wallpaper (ficam os 20 mais recentes). Importe o que gostar.</p>
+          <div class="group-title" data-i18n="create.rascunhos_da_ia">Rascunhos da IA</div>
+          <p class="d" style="margin:0 4px 6px;color:var(--muted);font-size:12.5px" data-i18n="create.codigos_que_a_ia_gerou_e_que">Códigos que a IA gerou e que não chegaram a ser salvos como wallpaper (ficam os 20 mais recentes). Importe o que gostar.</p>
           <div class="group" id="drafts"></div>
         </div>
       </div>
@@ -1198,17 +1199,17 @@
     <section class="view" id="view-ai">
       <div class="ai-page">
         <header class="ai-head">
-          <button class="btn" id="aiBack" aria-label="Voltar para Criar">← Criar</button>
-          <div class="ai-title"><h2>Criar com IA</h2><span class="ai-who" id="aiWho"></span></div>
-          <button class="btn icon" id="aiGear" aria-label="Configurações da IA" aria-expanded="false" title="Configurações: provedor, chave, modelo e limites">
+          <button class="btn" id="aiBack" aria-label="Voltar para Criar" data-i18n-aria="ai.voltar_para_criar" data-i18n="ai.criar">← Criar</button>
+          <div class="ai-title"><h2 data-i18n="ai.criar_com_ia">Criar com IA</h2><span class="ai-who" id="aiWho"></span></div>
+          <button class="btn icon" id="aiGear" aria-label="Configurações da IA" aria-expanded="false" title="Configurações: provedor, chave, modelo e limites" data-i18n-aria="ai.configuracoes_da_ia" data-i18n-title="ai.configuracoes_provedor_chave">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0-4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
           </button>
         </header>
         <div class="ai-chat">
           <div class="ai-log" id="aiLog"></div>
         <div class="ai-box">
-          <textarea id="aiPrompt" placeholder="Ex.: oceano à noite com lua cheia, ondas lentas, tons de azul&#10;Ou: relógio minimalista com a data e a música que está tocando"></textarea>
-          <div class="actions"><button class="btn primary" id="aiGo">Gerar</button><button class="btn" id="aiStop" hidden>Cancelar</button><button class="btn" id="aiNew" title="Esquece a conversa e começa do zero">Nova conversa</button></div>
+          <textarea id="aiPrompt" placeholder="Ex.: oceano à noite com lua cheia, ondas lentas, tons de azul&#10;Ou: relógio minimalista com a data e a música que está tocando" data-i18n-placeholder="ai.ex_oceano_a_noite_com_lua_ch"></textarea>
+          <div class="actions"><button class="btn primary" id="aiGo" data-i18n="ai.gerar">Gerar</button><button class="btn" id="aiStop" hidden data-i18n="ai.cancelar">Cancelar</button><button class="btn" id="aiNew" title="Esquece a conversa e começa do zero" data-i18n-title="ai.esquece_a_conversa_e_comeca" data-i18n="ai.nova_conversa">Nova conversa</button></div>
         </div>
         </div>
       </div>
@@ -1222,90 +1223,90 @@
         <div class="about-hero">
           <svg id="aboutLogo"></svg>
           <h2>IsNot<em>A</em>Engine</h2>
-          <p>Engine nativa de wallpapers animados para Windows. Shaders HLSL na GPU, páginas web e vídeos no desktop, com pouco consumo e sem precisar de internet.</p>
+          <p data-i18n="about.engine_nativa_de_wallpapers">Engine nativa de wallpapers animados para Windows. Shaders HLSL na GPU, páginas web e vídeos no desktop, com pouco consumo e sem precisar de internet.</p>
           <span class="ver" id="aboutVer"></span>
           <div class="actions">
-            <button class="btn primary" id="aboutTour">Rever o tour</button>
-            <button class="btn" id="aboutFolder">Abrir pasta de dados</button>
+            <button class="btn primary" id="aboutTour" data-i18n="about.rever_o_tour">Rever o tour</button>
+            <button class="btn" id="aboutFolder" data-i18n="about.abrir_pasta_de_dados">Abrir pasta de dados</button>
           </div>
         </div>
         <div class="stats" id="aboutStats"></div>
         <div class="about-cols">
-          <div class="about-card"><h3>Como funciona</h3><ul>
-            <li><b>Shader</b><span>Desenhado direto na GPU (DirectX 11), em tempo real.</span></li>
-            <li><b>Web</b><span>Páginas locais, isoladas e sem acesso à rede.</span></li>
-            <li><b>Vídeo</b><span>Importe pelo Studio ou arraste o arquivo para a janela.</span></li>
-            <li><b>Economia</b><span>Pausa sozinho quando algo cobre a tela ou na bateria.</span></li>
+          <div class="about-card"><h3 data-i18n="about.como_funciona">Como funciona</h3><ul>
+            <li><b data-i18n="about.shader">Shader</b><span data-i18n="about.desenhado_direto_na_gpu_dire">Desenhado direto na GPU (DirectX 11), em tempo real.</span></li>
+            <li><b data-i18n="about.web">Web</b><span data-i18n="about.paginas_locais_isoladas_e_se">Páginas locais, isoladas e sem acesso à rede.</span></li>
+            <li><b data-i18n="about.video">Vídeo</b><span data-i18n="about.importe_pelo_studio_ou_arras">Importe pelo Studio ou arraste o arquivo para a janela.</span></li>
+            <li><b data-i18n="about.economia">Economia</b><span data-i18n="about.pausa_sozinho_quando_algo_co">Pausa sozinho quando algo cobre a tela ou na bateria.</span></li>
           </ul></div>
-          <div class="about-card"><h3>Dicas rápidas</h3><ul>
-            <li><b>Bandeja</b><span>Clique direito no ícone, perto do relógio, para pausar ou trocar de wallpaper.</span></li>
-            <li><b>Lab</b><span>Escreva seu shader com prévia ao vivo e aplique no desktop.</span></li>
-            <li><b>Shadertoy</b><span>Cole um shader de passe único e converta.</span></li>
-            <li><b>Tour</b><span>Reveja a apresentação em Ajustes, em Dados.</span></li>
+          <div class="about-card"><h3 data-i18n="about.dicas_rapidas">Dicas rápidas</h3><ul>
+            <li><b data-i18n="about.bandeja">Bandeja</b><span data-i18n="about.clique_direito_no_icone_pert">Clique direito no ícone, perto do relógio, para pausar ou trocar de wallpaper.</span></li>
+            <li><b>Lab</b><span data-i18n="about.escreva_seu_shader_com_previ">Escreva seu shader com prévia ao vivo e aplique no desktop.</span></li>
+            <li><b data-i18n="about.shadertoy">Shadertoy</b><span data-i18n="about.cole_um_shader_de_passe_unic">Cole um shader de passe único e converta.</span></li>
+            <li><b data-i18n="about.tour">Tour</b><span data-i18n="about.reveja_a_apresentacao_em_aju">Reveja a apresentação em Ajustes, em Dados.</span></li>
           </ul></div>
         </div>
-        <div class="about-foot">© IsNotAEngine · todos os direitos reservados</div>
+        <div class="about-foot" data-i18n="about.isnotaengine_todos_os_direit">© IsNotAEngine · todos os direitos reservados</div>
       </div>
     </section>
   </main>
 </div>
 <div class="modal" id="impModal" role="dialog" aria-modal="true" aria-labelledby="impTitle">
   <div class="modal-box">
-    <h3 id="impTitle">Esta página roda código no seu computador</h3>
-    <p class="d"><b id="impName"></b> é uma página (HTML/JavaScript) ou um pacote. Ela <b>não tem acesso à internet</b> nem aos seus arquivos, e recebe só o áudio que está tocando, mas pode usar bastante processador e placa de vídeo. Importe somente o que veio de alguém em quem você confia.</p>
+    <h3 id="impTitle" data-i18n="imp.esta_pagina_roda_codigo_no_s">Esta página roda código no seu computador</h3>
+    <p class="d" id="impBody" data-i18n-rich="imp.body">{name} é uma página (HTML/JavaScript) ou um pacote. Ela <b>não tem acesso à internet</b> nem aos seus arquivos, e recebe só o áudio que está tocando, mas pode usar bastante processador e placa de vídeo. Importe somente o que veio de alguém em quem você confia.</p>
     <div class="actions">
-      <button class="btn" id="impCancel">Cancelar</button>
-      <button class="btn primary" id="impOk">Importar e aplicar</button>
+      <button class="btn" id="impCancel" data-i18n="imp.cancelar">Cancelar</button>
+      <button class="btn primary" id="impOk" data-i18n="imp.importar_e_aplicar">Importar e aplicar</button>
     </div>
   </div>
 </div>
 <div class="modal" id="stModal">
   <div class="modal-box">
-    <h3>Importar do Shadertoy</h3>
-    <p class="d">Cole o código da aba <b>Image</b> (a função <code>mainImage</code>). Só shaders de passe único, sem texturas (<code>iChannel</code>). Mantenha os créditos do autor.</p>
-    <input class="search" id="stTitle" placeholder="Nome do wallpaper" spellcheck="false" style="width:100%">
+    <h3 data-i18n="st.importar_do_shadertoy">Importar do Shadertoy</h3>
+    <p class="d" data-i18n-rich="st.intro">Cole o código da aba <b>Image</b> (a função <code>mainImage</code>). Só shaders de passe único, sem texturas (<code>iChannel</code>). Mantenha os créditos do autor.</p>
+    <input class="search" id="stTitle" placeholder="Nome do wallpaper" spellcheck="false" style="width:100%" data-i18n-placeholder="st.nome_do_wallpaper">
     <textarea id="stCode" spellcheck="false" placeholder="void mainImage( out vec4 fragColor, in vec2 fragCoord ) { ... }"></textarea>
     <div class="st-err" id="stErr"></div>
     <div class="actions">
-      <button class="btn" id="stCancel">Cancelar</button>
-      <button class="btn primary" id="stImport">Converter e aplicar</button>
+      <button class="btn" id="stCancel" data-i18n="st.cancelar">Cancelar</button>
+      <button class="btn primary" id="stImport" data-i18n="st.converter_e_aplicar">Converter e aplicar</button>
     </div>
   </div>
 </div>
-<div class="drop">Solte para importar (imagem, .hlsl, .glsl, .html, vídeo, .livewallpaper)</div>
+<div class="drop" data-i18n="app.solte_para_importar_imagem_h">Solte para importar (imagem, .hlsl, .glsl, .html, vídeo, .livewallpaper)</div>
 <div class="toast" id="toast"></div>
 <div class="ai-scrim" id="aiScrim" hidden></div>
-<aside class="ai-drawer" id="aiDrawer" hidden role="dialog" aria-label="Configurações da IA">
-  <div class="ai-drawer-head"><h3>Configurações da IA</h3><button class="btn icon" id="aiDrawerClose" aria-label="Fechar">✕</button></div>
+<aside class="ai-drawer" id="aiDrawer" hidden role="dialog" aria-label="Configurações da IA" data-i18n-aria="app.configuracoes_da_ia">
+  <div class="ai-drawer-head"><h3 data-i18n="aicfg.configuracoes_da_ia">Configurações da IA</h3><button class="btn icon" id="aiDrawerClose" aria-label="Fechar" data-i18n-aria="aicfg.fechar">✕</button></div>
   <div class="ai-drawer-body">
     <section class="dsec">
-      <div class="dt">Provedor</div>
+      <div class="dt" data-i18n="aicfg.provedor">Provedor</div>
       <div class="seg" id="aiProv"><button data-v="claude">Claude</button><button data-v="gemini">Gemini</button><button data-v="openrouter">OpenRouter</button></div>
-      <details class="dmore"><summary>O que é enviado</summary><div class="d" id="aiPrivacy"></div></details>
+      <details class="dmore"><summary data-i18n="aicfg.o_que_e_enviado">O que é enviado</summary><div class="d" id="aiPrivacy"></div></details>
     </section>
     <section class="dsec">
-      <div class="dt">Chave de API</div>
+      <div class="dt" data-i18n="aicfg.chave_de_api">Chave de API</div>
       <div class="d" id="aiKeyState"></div>
-      <div class="ai-row-inputs"><input class="search" id="aiKey" type="password" placeholder="Cole a chave aqui" autocomplete="off" spellcheck="false"><button class="btn" id="aiKeySave">Salvar</button><button class="btn" id="aiKeyDel" hidden>Remover</button></div>
-      <button class="btn" id="aiWizOpen">Configurar passo a passo</button>
+      <div class="ai-row-inputs"><input class="search" id="aiKey" type="password" placeholder="Cole a chave aqui" autocomplete="off" spellcheck="false" data-i18n-placeholder="aicfg.cole_a_chave_aqui"><button class="btn" id="aiKeySave" data-i18n="aicfg.salvar">Salvar</button><button class="btn" id="aiKeyDel" hidden data-i18n="aicfg.remover">Remover</button></div>
+      <button class="btn" id="aiWizOpen" data-i18n="aicfg.configurar_passo_a_passo">Configurar passo a passo</button>
     </section>
     <section class="dsec">
-      <div class="dt">Modelo</div>
-      <div class="d" id="aiModelHint">Escolha da lista ou digite o nome. "Atualizar lista" mostra os que a sua conta pode usar.</div>
-      <div class="ai-row-inputs"><input class="search" id="aiModel" list="aiModels" spellcheck="false"><datalist id="aiModels"></datalist><button class="btn" id="aiRefresh">Atualizar lista</button></div>
+      <div class="dt" data-i18n="aicfg.modelo">Modelo</div>
+      <div class="d" id="aiModelHint" data-i18n="aicfg.escolha_da_lista_ou_digite_o">Escolha da lista ou digite o nome. "Atualizar lista" mostra os que a sua conta pode usar.</div>
+      <div class="ai-row-inputs"><input class="search" id="aiModel" list="aiModels" spellcheck="false"><datalist id="aiModels"></datalist><button class="btn" id="aiRefresh" data-i18n="aicfg.atualizar_lista">Atualizar lista</button></div>
     </section>
     <section class="dsec">
-      <div class="dt">Limites de uma geração</div>
+      <div class="dt" data-i18n="aicfg.limites_de_uma_geracao">Limites de uma geração</div>
       <div class="ai-limits">
-        <label class="lim">Rodadas <input class="search" id="aiSteps" type="number" min="1" max="100" step="1" inputmode="numeric" aria-label="Limite de rodadas por geração"></label>
-        <label class="lim">Tokens (em mil) <input class="search" id="aiTokens" type="number" min="10" max="10000" step="10" inputmode="numeric" aria-label="Limite de tokens por geração, em milhares"></label>
+        <label class="lim"><span data-i18n="dock.rodadas">Rodadas</span> <input class="search" id="aiSteps" type="number" min="1" max="100" step="1" inputmode="numeric" aria-label="Limite de rodadas por geração" data-i18n-aria="aicfg.limite_de_rodadas_por_geraca"></label>
+        <label class="lim"><span data-i18n="dock.tokens_em_mil">Tokens (em mil)</span> <input class="search" id="aiTokens" type="number" min="10" max="10000" step="10" inputmode="numeric" aria-label="Limite de tokens por geração, em milhares" data-i18n-aria="aicfg.limite_de_tokens_por_geracao"></label>
       </div>
       <div class="d" id="aiLimitsNow"></div>
-      <div class="d">Escolha o quanto a IA pode gastar de uma vez (de 1 a 100 rodadas; de 10 mil a 10 milhões de tokens). Ao passar de qualquer um, a geração para sozinha e você continua de onde parou com um clique.</div>
-      <details class="dmore"><summary>Como os tokens contam</summary><div class="d" id="aiLimitsHint">Contam o que o modelo <b>lê</b> (a conversa e as imagens são reenviadas a cada rodada) mais o que escreve. É um limite de <b>uso</b>, não um teto de dinheiro: o preço por token depende do modelo e do provedor, e a cobrança aparece só no painel dele.</div></details>
+      <div class="d" data-i18n="aicfg.escolha_o_quanto_a_ia_pode_g">Escolha o quanto a IA pode gastar de uma vez (de 1 a 100 rodadas; de 10 mil a 10 milhões de tokens). Ao passar de qualquer um, a geração para sozinha e você continua de onde parou com um clique.</div>
+      <details class="dmore"><summary data-i18n="aicfg.como_os_tokens_contam">Como os tokens contam</summary><div class="d" id="aiLimitsHint" data-i18n-rich="dock.tokens_contam">Contam o que o modelo <b>lê</b> (a conversa e as imagens são reenviadas a cada rodada) mais o que escreve. É um limite de <b>uso</b>, não um teto de dinheiro: o preço por token depende do modelo e do provedor, e a cobrança aparece só no painel dele.</div></details>
     </section>
     <section class="dsec" id="aiVisionRow" hidden>
-      <div class="dline"><div><div class="dt">O modelo entende imagens</div><div class="d">Desligado, a IA recebe só as métricas e não vê o que renderizou. Se o modelo der erro com imagens, desligue.</div></div>
+      <div class="dline"><div><div class="dt" data-i18n="aicfg.o_modelo_entende_imagens">O modelo entende imagens</div><div class="d" data-i18n="aicfg.desligado_a_ia_recebe_so_as">Desligado, a IA recebe só as métricas e não vê o que renderizou. Se o modelo der erro com imagens, desligue.</div></div>
         <label class="switch"><input type="checkbox" id="aiVision" checked><span></span></label></div>
     </section>
   </div>
@@ -1313,10 +1314,10 @@
 
 <div class="modal" id="renModal" role="dialog" aria-modal="true" aria-labelledby="renTitle">
   <div class="modal-box" style="width:min(460px,92vw)">
-    <h3 id="renTitle">Renomear wallpaper</h3>
-    <p class="d">O nome aparece no Studio e no menu da bandeja. O arquivo no disco não muda. Deixe vazio para voltar ao nome do arquivo.</p>
-    <input class="search" id="renInput" maxlength="60" spellcheck="false" autocomplete="off" style="width:100%;box-sizing:border-box" aria-label="Novo nome">
-    <div class="actions"><button class="btn" id="renCancel">Cancelar</button><button class="btn primary" id="renOk">Salvar</button></div>
+    <h3 id="renTitle" data-i18n="ren.renomear_wallpaper">Renomear wallpaper</h3>
+    <p class="d" data-i18n="ren.o_nome_aparece_no_studio_e_n">O nome aparece no Studio e no menu da bandeja. O arquivo no disco não muda. Deixe vazio para voltar ao nome do arquivo.</p>
+    <input class="search" id="renInput" maxlength="60" spellcheck="false" autocomplete="off" style="width:100%;box-sizing:border-box" aria-label="Novo nome" data-i18n-aria="ren.novo_nome">
+    <div class="actions"><button class="btn" id="renCancel" data-i18n="ren.cancelar">Cancelar</button><button class="btn primary" id="renOk" data-i18n="ren.salvar">Salvar</button></div>
   </div>
 </div>
 <div class="modal" id="aiWiz" role="dialog" aria-modal="true" aria-labelledby="wizTitle">
@@ -1325,9 +1326,9 @@
     <h3 id="wizTitle"></h3>
     <div id="wizBody"></div>
     <div class="actions wiz-foot">
-      <button class="skip" id="wizSkip">Agora não</button>
-      <button class="btn" id="wizBack">Voltar</button>
-      <button class="btn primary" id="wizNext">Próximo</button>
+      <button class="skip" id="wizSkip" data-i18n="aiwiz.agora_nao">Agora não</button>
+      <button class="btn" id="wizBack" data-i18n="aiwiz.voltar">Voltar</button>
+      <button class="btn primary" id="wizNext" data-i18n="aiwiz.proximo">Próximo</button>
     </div>
   </div>
 </div>
@@ -1340,9 +1341,9 @@
     <p id="tourText"></p>
     <div class="tour-foot">
       <div class="dots" id="tourDots"></div>
-      <button class="skip" id="tourSkip">Pular</button>
-      <button class="btn" id="tourBack">Voltar</button>
-      <button class="btn primary" id="tourNext">Próximo</button>
+      <button class="skip" id="tourSkip" data-i18n="app.pular">Pular</button>
+      <button class="btn" id="tourBack" data-i18n="app.voltar">Voltar</button>
+      <button class="btn primary" id="tourNext" data-i18n="app.proximo">Próximo</button>
     </div>
   </div>
 </div>
@@ -1350,6 +1351,67 @@
 <script>
 const INIT = window.__ENGINE_INIT__ || { config: {}, monitors: [], catalog: [] };
 const config = INIT.config;
+
+/* ---- i18n ------------------------------------------------------------------------------------------
+ * O HTML traz o texto em pt-BR (a fonte). O motor manda o catálogo efetivo em INIT.i18n e, ao trocar de
+ * idioma, chama window.onI18n(pacote). Uma tradução (inclusive um pacote gerado pela IA do usuário) só entra
+ * como TEXTO ou como as tags <b>/<i>/<code> montadas aqui nó a nó: nunca por innerHTML. */
+let I18N = INIT.i18n || { locale: 'pt-BR', messages: {} };
+const fmt = (s, v) => v ? String(s).replace(/\{(\w+)\}/g, (m, k) => k in v ? String(v[k]) : m) : String(s);
+const tr = (key, vars) => fmt((I18N.messages || {})[key] ?? key, vars);
+function richNodes(str, vars) {
+  const root = document.createDocumentFragment(), stack = [root];
+  const add = n => stack[stack.length - 1].appendChild(n);
+  const text = s => { if (s) add(document.createTextNode(s)); };
+  const re = /<(\/?)(b|i|code)>|\{(\w+)\}/g;
+  let last = 0, m;
+  while ((m = re.exec(str))) {
+    text(str.slice(last, m.index)); last = re.lastIndex;
+    if (m[2]) {
+      if (m[1]) { if (stack.length > 1) stack.pop(); }
+      else { const e = document.createElement(m[2]); add(e); stack.push(e); }
+    } else text(vars && m[3] in vars ? String(vars[m[3]]) : m[0]);
+  }
+  text(str.slice(last));
+  return root;
+}
+function rich(el, key, vars) {
+  if (vars) el._rv = vars;
+  const s = (I18N.messages || {})[key];
+  if (s != null) el.replaceChildren(richNodes(s, el._rv || {}));
+}
+function applyI18n() {
+  const M = I18N.messages || {};
+  document.documentElement.lang = I18N.locale || 'pt-BR';
+  document.querySelectorAll('[data-i18n]').forEach(el => { const s = M[el.dataset.i18n]; if (s != null) el.textContent = s; });
+  for (const [attr, sel] of [['title', 'data-i18n-title'], ['placeholder', 'data-i18n-placeholder'], ['aria-label', 'data-i18n-aria']])
+    document.querySelectorAll('[' + sel + ']').forEach(el => { const s = M[el.getAttribute(sel)]; if (s != null) el.setAttribute(attr, s); });
+  document.querySelectorAll('[data-i18n-rich]').forEach(el => rich(el, el.dataset.i18nRich));
+}
+function langName(tag) {
+  try { const n = new Intl.DisplayNames([tag], { type: 'language' }).of(tag); return n ? n.charAt(0).toLocaleUpperCase(tag) + n.slice(1) : tag; }
+  catch { return tag; }
+}
+function fillLangSel() {
+  const sel = document.getElementById('langSel'); if (!sel) return;
+  const tags = [...new Set([...(I18N.builtin || []), ...(I18N.packs || [])])];
+  sel.replaceChildren(...[['auto', tr('lang.auto')], ...tags.map(x => [x, langName(x)])].map(([v, label]) => {
+    const o = document.createElement('option'); o.value = v; o.textContent = label; return o;
+  }));
+  sel.value = config.language || 'auto';
+}
+const rt = (key, vars) => richNodes((I18N.messages || {})[key] ?? key, vars);
+const numFmt = (n, o) => n.toLocaleString(I18N.locale || 'pt-BR', o);
+const plural = (n, one, many) => tr(n === 1 ? one : many, { n });
+const catLabel = c => c === 'Todos' ? tr('ui.all') : c === 'Importados' ? tr('ui.cat_imported') : c;
+const typeLabel = id => ({ todos: tr('ui.all'), shader: tr('ui.type_shader'), web: tr('ui.type_web'), video: tr('ui.type_video'), imagem: tr('ui.type_static') })[id] || id;
+window.onI18n = b => {
+  I18N = b; applyI18n(); fillLangSel();
+  // Refaz o que o JS monta com texto (cada função tem seus próprios guardas; falha de uma não impede as outras).
+  for (const f of [() => renderChips(), () => renderGrid(), () => renderMonitors(), () => renderMine(), () => renderStatus(), () => refreshApply(), () => aiRefreshProvider(), () => aiRefreshLimits(),
+    () => state.selected && renderTune(state.selected)]) { try { f(); } catch { /* tela ainda não montada */ } }
+};
+applyI18n();
 let monitors = INIT.monitors || [];
 const catalog = (INIT.catalog || []).map(e => ({ ...e, path: e.id }));
 const ACCENTS = ['auto', '#FF7A45', '#FF3D7F', '#9D4EDD', '#4D8BFF', '#00D2FF', '#3DDC97', '#FFFFFF'];
@@ -1403,7 +1465,7 @@ function addImported(path, title) {
   let e = catalog.find(x => x.path === path);
   if (!e) {
     e = { id: 'imp:' + path, path, title: (config.wallpaper_titles || {})[path] || title || stem(path), category: 'Importados', kind: 'imported', ext: kindOf(path), audio: false,
-          description: 'Arquivo importado: ' + path };
+          description: tr('ui.imported_file', { path }) };
     catalog.push(e);
   }
   return e;
@@ -1478,9 +1540,9 @@ function renderTune(e) {
   if (!ps.length) return;
   const mine = config.shader_params[e.path] || (config.shader_params[e.path] = {});
   const head = document.createElement('div'); head.className = 'tune-h';
-  const title = document.createElement('span'); title.textContent = 'Ajustes';
-  const reset = document.createElement('button'); reset.className = 'btn'; reset.textContent = 'Padrões';
-  reset.setAttribute('aria-label', 'Voltar os ajustes de ' + e.title + ' aos padrões');
+  const title = document.createElement('span'); title.textContent = tr('ui.tune_title');
+  const reset = document.createElement('button'); reset.className = 'btn'; reset.textContent = tr('ui.defaults');
+  reset.setAttribute('aria-label', tr('ui.tune_reset_aria', { title: e.title }));
   reset.onclick = () => { delete config.shader_params[e.path]; send({ action: 'reset_shader_params', spec: e.path }); renderTune(e); };
   head.append(title, reset); box.appendChild(head);
   for (const p of ps) {
@@ -1492,7 +1554,7 @@ function renderTune(e) {
     const pct = x => Math.round((x - p.min) / ((p.max - p.min) || 1) * 100);
     const lb = document.createElement('label'); lb.htmlFor = id; lb.textContent = label; lb.title = label;
     const out = document.createElement('output'); out.htmlFor = id;
-    out.title = 'Clique para voltar ao padrão';
+    out.title = tr('ui.click_to_default');
     const r = document.createElement('input'); r.type = 'range'; r.id = id; r.min = p.min; r.max = p.max;
     r.step = (p.max - p.min) / 200; r.value = val;
     r.setAttribute('aria-label', label);
@@ -1539,7 +1601,7 @@ function setStage(entry) {
     const c = document.createElement('canvas');
     c.width = 768; c.height = 432;
     stage.prepend(c);
-    tag.textContent = 'Prévia ao vivo · shader' + imp;
+    tag.textContent = tr('ui.stage_shader') + imp;
     const t0 = performance.now();
     (async function loop() {
       while (token === stageToken) {
@@ -1554,20 +1616,20 @@ function setStage(entry) {
     const f = pageFrame(entry);
     f.style.cssText = 'width:200%;height:200%;transform:scale(.5);transform-origin:0 0';
     stage.prepend(f);
-    tag.textContent = 'Prévia ao vivo · web' + imp;
+    tag.textContent = tr('ui.stage_web') + imp;
   } else if (kind === 'imagem') {
     stage.prepend(imageEl(entry, 'stage-img'));
-    tag.textContent = 'Imagem estática · 0% de GPU' + imp;
+    tag.textContent = tr('ui.stage_image') + imp;
   } else if (kind === 'video') {
     stage.prepend(videoEl(entry, true));
-    tag.textContent = 'Prévia ao vivo · vídeo' + imp;
+    tag.textContent = tr('ui.stage_video') + imp;
   } else {
     const ph = document.createElement('div');
     ph.className = 'ph thumb';
     ph.style.cssText = 'position:absolute;inset:0;display:grid;place-items:center;border:0;border-radius:0';
     ph.innerHTML = `<div style="text-align:center;color:var(--muted)"><div style="font-size:42px;opacity:.5">⬚</div>${entry.ext.toUpperCase()}</div>`;
     stage.prepend(ph);
-    tag.textContent = 'Sem prévia · aplique para ver';
+    tag.textContent = tr('ui.stage_none');
   }
 }
 
@@ -1610,7 +1672,7 @@ function renderChips() {
       const b = document.createElement('button');
       b.className = 'chip' + (c === state.category ? ' active' : '');
       const n = c === 'Todos' ? catalog.length : catalog.filter(e => e.category === c).length;
-      b.innerHTML = `${c}<em>${n}</em>`;
+      b.innerHTML = `${esc(catLabel(c))}<em>${n}</em>`;
       b.onclick = () => { state.category = c; renderChips(); renderGrid(); };
       el.appendChild(b);
     }
@@ -1623,7 +1685,7 @@ function renderChips() {
       const item = document.createElement('button');
       item.type = 'button';
       item.className = 'fp-chip' + (c === state.category ? ' active' : '');
-      item.innerHTML = `<span>${esc(c)}</span><em>${n}</em>`;
+      item.innerHTML = `<span>${esc(catLabel(c))}</span><em>${n}</em>`;
       item.onclick = () => {
         state.category = c;
         renderChips();
@@ -1637,19 +1699,19 @@ function renderChips() {
 }
 
 /* Tipo do wallpaper para o filtro: o que desenha por shader, o que é página, vídeo ou imagem (estático). */
-const TYPES = [['todos', 'Todos'], ['shader', 'Shader'], ['web', 'Web'], ['video', 'Vídeo'], ['imagem', 'Estático']];
+const TYPES = [['todos'], ['shader'], ['web'], ['video'], ['imagem']];
 const typeOf = e => look(e) || 'outro';
 function renderTypeChips() {
   const el = $('#typeChips');
   if (el) {
     el.innerHTML = '';
-    for (const [id, label] of TYPES) {
+    for (const [id] of TYPES) { const label = typeLabel(id);
       const n = id === 'todos' ? catalog.length : catalog.filter(e => typeOf(e) === id).length;
       if (id !== 'todos' && !n) continue;
       const b = document.createElement('button');
       b.className = 'chip type' + (id === state.type ? ' active' : '');
-      if (id === 'imagem') b.title = 'Imagens: ficam paradas e não gastam GPU';
-      b.innerHTML = `${label}<em>${n}</em>`;
+      if (id === 'imagem') b.title = tr('ui.type_static_hint');
+      b.innerHTML = `${esc(label)}<em>${n}</em>`;
       b.onclick = () => { state.type = id; renderTypeChips(); renderGrid(); };
       el.appendChild(b);
     }
@@ -1657,7 +1719,7 @@ function renderTypeChips() {
   const menu = $('#typeDropMenu');
   if (menu) {
     menu.innerHTML = '';
-    for (const [id, label] of TYPES) {
+    for (const [id] of TYPES) { const label = typeLabel(id);
       const n = id === 'todos' ? catalog.length : catalog.filter(e => typeOf(e) === id).length;
       if (id !== 'todos' && !n) continue;
       const item = document.createElement('button');
@@ -1698,12 +1760,12 @@ const io = new IntersectionObserver(entries => {
 
 function badgesFor(e) {
   const b = [];
-  if (e.kind === 'shader') b.push('Shader');
-  else if (look(e) === 'imagem') b.push('Imagem');
-  else if (look(e) === 'video') b.push('Vídeo');
-  else if (e.kind === 'web') b.push('Web');
+  if (e.kind === 'shader') b.push(tr('ui.kind_shader'));
+  else if (look(e) === 'imagem') b.push(tr('ui.kind_image'));
+  else if (look(e) === 'video') b.push(tr('ui.kind_video'));
+  else if (e.kind === 'web') b.push(tr('ui.type_web'));
   else b.push(e.ext);
-  if (e.audio) b.push('Áudio');
+  if (e.audio) b.push(tr('ui.badge_audio'));
   return b;
 }
 
@@ -1734,9 +1796,9 @@ function renderGrid() {
   const items = catalog.filter(e => (state.category === 'Todos' || e.category === state.category) &&
     (state.type === 'todos' || typeOf(e) === state.type) &&
     (!q || (e.title + ' ' + e.category + ' ' + e.description).toLowerCase().includes(q)));
-  if (fgCount) fgCount.textContent = `${items.length} de ${catalog.length} wallpapers`;
+  if (fgCount) fgCount.textContent = tr('ui.count_of', { n: items.length, total: catalog.length });
   if (!items.length) {
-    const emptyHtml = '<div class="empty">Nenhum wallpaper encontrado para este filtro.</div>';
+    const emptyHtml = '<div class="empty">' + esc(tr('ui.no_match')) + '</div>';
     grid.innerHTML = emptyHtml;
     if (fullGrid) fullGrid.innerHTML = emptyHtml;
     return;
@@ -1745,7 +1807,7 @@ function renderGrid() {
     const onMonitors = monitors.filter(m => isSameEntry(state.active[m.id], e)).map(m => m.id + 1);
     const isSel = isSameEntry(state.selected, e);
     const isAppliedOnCur = isSameEntry(state.active[state.monitor], e);
-    const pinHtml = `${e.audio ? '<i title="Reage ao áudio">♪</i>' : ''}${onMonitors.map(n => `<i class="on" title="Em execução na Tela ${n}">${n}</i>`).join('')}`;
+    const pinHtml = `${e.audio ? `<i title="${esc(tr('ui.reacts_audio'))}">♪</i>` : ''}${onMonitors.map(n => `<i class="on" title="${esc(tr('ui.running_on', { n }))}">${n}</i>`).join('')}`;
     const thumbMedia = look(e) === 'shader' ? '<canvas width="352" height="198"></canvas>' : look(e) ? '' : `<div class="ph">${e.ext.toUpperCase()}</div>`;
 
     // 1. Card compacto do carrossel horizontal (no palco)
@@ -1775,8 +1837,8 @@ function renderGrid() {
           <span>${esc(e.description)}</span>
         </div>
         <div class="fg-foot">
-          <button type="button" class="fg-btn apply${isAppliedOnCur ? ' is-live' : ''}">${isAppliedOnCur ? '● Em exibição' : 'Aplicar'}</button>
-          <button type="button" class="fg-btn preview" title="Ver prévia gigante no palco">↑ Palco</button>
+          <button type="button" class="fg-btn apply${isAppliedOnCur ? ' is-live' : ''}">${esc(isAppliedOnCur ? tr('ui.live') : tr('gallery.aplicar'))}</button>
+          <button type="button" class="fg-btn preview" title="${esc(tr('ui.preview_big'))}">${esc(tr('gallery.palco'))}</button>
         </div>`;
       fcard.onclick = ev => {
         if (ev.target.closest('.fg-btn')) return;
@@ -1839,14 +1901,14 @@ const isRemovable = e => !!e && e.kind === 'imported';
 const usedBy = e => monitors.filter(m => isSameEntry(state.active[m.id], e)).map(m => m.id + 1);
 function removeHint(e) {
   const u = usedBy(e);
-  return u.length ? `Está em uso no monitor ${u.join(', ')}: ele volta para o Matrix.` : 'Vai para a Lixeira do Windows; dá para restaurar de lá.';
+  return u.length ? tr('ui.remove_in_use', { list: u.join(', ') }) : tr('ui.remove_hint');
 }
 // Dois cliques: o primeiro só pede confirmação (expira em 6 s).
 /* Texto do botão: os de ícone (`.tool`) guardam o texto num `.lbl` ao lado do ícone, vazio = só o ícone. */
 function setBtnText(btn, text) { (btn.querySelector('.lbl') || btn).textContent = text; }
 function armRemove(btn, e, idle) {
-  if (btn._armed) { clearTimeout(btn._armed); btn._armed = null; btn.classList.remove('armed'); setBtnText(btn, 'Removendo…'); btn.disabled = true; send({ action: 'remove_wallpaper', path: e.path }); return; }
-  setBtnText(btn, btn.querySelector('.lbl') ? 'Confirmar' : 'Confirmar: mover para a Lixeira'); btn.classList.add('armed'); toast(removeHint(e));
+  if (btn._armed) { clearTimeout(btn._armed); btn._armed = null; btn.classList.remove('armed'); setBtnText(btn, tr('ui.removing')); btn.disabled = true; send({ action: 'remove_wallpaper', path: e.path }); return; }
+  setBtnText(btn, btn.querySelector('.lbl') ? tr('ui.confirm') : tr('ui.confirm_trash')); btn.classList.add('armed'); toast(removeHint(e));
   btn._armed = setTimeout(() => { btn._armed = null; btn.classList.remove('armed'); setBtnText(btn, idle); }, 6000);
 }
 $('#removeBtn').onclick = () => { if (isRemovable(state.selected)) armRemove($('#removeBtn'), state.selected, ''); };
@@ -1861,7 +1923,7 @@ window.onWallpaperRemoved = ev => {
   $('#removeBtn').disabled = false; setBtnText($('#removeBtn'), ''); $('#removeBtn').classList.remove('armed');
   renderChips(); renderGrid(); renderMonitors(); renderMine();
   if (state.selected) select(state.selected); else if (catalog.length) select(catalog[0]);
-  toast(ev.ok ? 'Movido para a Lixeira.' + ((ev.replaced || []).length ? ' O monitor voltou para o Matrix.' : '') : (ev.message || 'Não consegui remover.'));
+  toast(ev.ok ? tr((ev.replaced || []).length ? 'toast.trashed_replaced' : 'toast.trashed') : (ev.message || tr('toast.remove_failed')));
 };
 
 /* ---------- Renomear (só o título exibido; o arquivo não muda) ---------- */
@@ -1883,7 +1945,7 @@ function saveRename() {
   closeRename();
   renderChips(); renderGrid(); renderMonitors(); renderMine(); refreshApply();
   if (state.selected === e) select(e);
-  toast(t ? 'Renomeado' : 'Voltou ao nome do arquivo');
+  toast(tr(t ? 'toast.renamed' : 'toast.rename_reset'));
 }
 $('#renCancel').onclick = closeRename;
 $('#renOk').onclick = saveRename;
@@ -1891,13 +1953,13 @@ $('#renInput').addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.
 $('#renameBtn').onclick = () => { if (state.selected) openRename(state.selected); };
 
 /* ---------- Aba Criar ---------- */
-const kindName = e => ({ shader: 'Shader', web: 'Página web', video: 'Vídeo', imagem: 'Imagem', livewallpaper: 'Pacote', pasta: 'Página web' })[e.ext] || 'Wallpaper';
+const kindName = e => ({ shader: tr('ui.kind_shader'), web: tr('ui.kind_web'), video: tr('ui.kind_video'), imagem: tr('ui.kind_image'), livewallpaper: tr('ui.kind_pack'), pasta: tr('ui.kind_web') })[e.ext] || tr('ui.kind_wallpaper');
 function renderMine() {
   const box = $('#mine'); box.textContent = '';
   const mine = catalog.filter(x => x.kind === 'imported').sort((a, b) => a.title.localeCompare(b.title));
   if (!mine.length) {
     const row = document.createElement('div'); row.className = 'row';
-    row.innerHTML = '<div><div class="t">Nada por aqui ainda</div><div class="d">O que você criar com a IA, no Lab ou importar aparece nesta lista.</div></div>';
+    row.innerHTML = '<div><div class="t"></div><div class="d"></div></div>'; row.querySelector('.t').textContent = tr('ui.mine_empty_t'); row.querySelector('.d').textContent = tr('ui.mine_empty_d');
     box.appendChild(row); return;
   }
   for (const e of mine) {
@@ -1906,26 +1968,26 @@ function renderMine() {
     const t = document.createElement('div'); t.className = 't'; t.textContent = e.title;
     const d = document.createElement('div'); d.className = 'd';
     const u = usedBy(e);
-    d.textContent = kindName(e) + (u.length ? ` · em uso no monitor ${u.join(', ')}` : '');
+    d.textContent = kindName(e) + (u.length ? ' · ' + tr('ui.in_use_on', { list: u.join(', ') }) : '');
     left.append(t, d);
     const act = document.createElement('div'); act.className = 'mine-actions';
-    const ap = document.createElement('button'); ap.className = 'btn'; ap.textContent = `Aplicar no monitor ${state.monitor + 1}`;
+    const ap = document.createElement('button'); ap.className = 'btn'; ap.textContent = tr('ui.apply_on_monitor', { n: state.monitor + 1 });
     ap.onclick = () => { send({ action: 'set_wallpaper', monitor: state.monitor, path: e.path }); state.active[state.monitor] = e; renderMonitors(); renderGrid(); refreshApply(); renderMine(); };
     act.appendChild(ap);
     if (e.ext === 'shader' && /\.hlsl$/i.test(e.path)) {
-      const lab = document.createElement('button'); lab.className = 'btn'; lab.textContent = 'Ajustar no Lab';
+      const lab = document.createElement('button'); lab.className = 'btn'; lab.textContent = tr('ui.tweak_in_lab');
       lab.onclick = async () => {
         try { const rr = await fetch('/lab/open?path=' + encodeURIComponent(e.path)); if (!rr.ok) throw new Error(await rr.text()); openInLab(e.title, await rr.text()); }
-        catch (err) { toast('Não consegui abrir no Lab: ' + err.message); }
+        catch (err) { toast(tr('toast.lab_failed', { msg: err.message })); }
       };
       act.appendChild(lab);
     }
     if (isRemovable(e)) {
-      const rn = document.createElement('button'); rn.className = 'btn'; rn.textContent = 'Renomear';
-      rn.setAttribute('aria-label', 'Renomear ' + e.title); rn.onclick = () => openRename(e); act.appendChild(rn);
-      const rm = document.createElement('button'); rm.className = 'btn danger'; rm.textContent = 'Remover…';
-      rm.setAttribute('aria-label', 'Remover ' + e.title);
-      rm.onclick = () => armRemove(rm, e, 'Remover…'); act.appendChild(rm);
+      const rn = document.createElement('button'); rn.className = 'btn'; rn.textContent = tr('ui.rename');
+      rn.setAttribute('aria-label', tr('ui.rename_aria', { title: e.title })); rn.onclick = () => openRename(e); act.appendChild(rn);
+      const rm = document.createElement('button'); rm.className = 'btn danger'; rm.textContent = tr('ui.remove_ellipsis');
+      rm.setAttribute('aria-label', tr('ui.remove_aria', { title: e.title }));
+      rm.onclick = () => armRemove(rm, e, tr('ui.remove_ellipsis')); act.appendChild(rm);
     }
     row.append(left, act); box.appendChild(row);
   }
@@ -1940,26 +2002,26 @@ function renderDrafts(list) {
     const row = document.createElement('div'); row.className = 'row draft-row';
     const left = document.createElement('div');
     const t = document.createElement('div'); t.className = 't';
-    t.textContent = d.kind === 'web' ? 'Página web' : (d.ext === 'glsl' ? 'Shader (GLSL)' : 'Shader (HLSL)');
+    t.textContent = d.kind === 'web' ? tr('ui.kind_web') : (d.ext === 'glsl' ? 'Shader (GLSL)' : 'Shader (HLSL)');
     const small = document.createElement('small'); small.textContent = fmtWhen(d.stamp) + ' · ' + fmtSize(d.size); t.appendChild(small);
     const dd = document.createElement('div'); dd.className = 'd'; dd.textContent = d.name;
     left.append(t, dd);
     const act = document.createElement('div'); act.className = 'mine-actions';
     const imp = document.createElement('button'); imp.className = 'btn primary';
-    imp.textContent = `Importar no monitor ${state.monitor + 1}`;
-    imp.title = d.kind === 'web' ? 'Copia para os seus wallpapers e aplica (pede confirmação: é uma página com código)' : 'Copia para os seus wallpapers e aplica';
+    imp.textContent = tr('ui.import_on_monitor', { n: state.monitor + 1 });
+    imp.title = d.kind === 'web' ? tr('ui.import_title_web') : tr('ui.import_title');
     imp.onclick = () => send({ action: 'import_file', path: d.path, monitor: state.monitor });
     act.appendChild(imp);
     if (d.ext === 'hlsl') {
-      const lab = document.createElement('button'); lab.className = 'btn'; lab.textContent = 'Abrir no Lab';
+      const lab = document.createElement('button'); lab.className = 'btn'; lab.textContent = tr('ui.open_in_lab');
       lab.onclick = async () => {
         try { const rr = await fetch('/lab/open?path=' + encodeURIComponent(d.path)); if (!rr.ok) throw new Error(await rr.text()); openInLab('rascunho_ia', await rr.text()); }
-        catch (err) { toast('Não consegui abrir no Lab: ' + err.message); }
+        catch (err) { toast(tr('toast.lab_failed', { msg: err.message })); }
       };
       act.appendChild(lab);
     }
-    const rm = document.createElement('button'); rm.className = 'btn danger'; rm.textContent = 'Apagar';
-    rm.setAttribute('aria-label', 'Apagar o rascunho de ' + fmtWhen(d.stamp));
+    const rm = document.createElement('button'); rm.className = 'btn danger'; rm.textContent = tr('ui.delete');
+    rm.setAttribute('aria-label', tr('ui.delete_draft_aria', { when: fmtWhen(d.stamp) }));
     rm.onclick = () => send({ action: 'ai_draft_remove', name: d.name });
     act.appendChild(rm);
     row.append(left, act); box.appendChild(row);
@@ -1975,7 +2037,7 @@ async function renderTemplates() {
       const b = document.createElement('button'); b.className = 'create-card';
       b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 14l5-4 4 3 3-2 4 3"/></svg><b></b><span></span>';
       b.querySelector('b').textContent = t.title.replace(/^Modelo · /, ''); b.querySelector('span').textContent = t.description || '';
-      b.onclick = async () => { try { const r2 = await fetch('/lab/source/' + encodeURIComponent(t.id)); openInLab(t.id.replace(/^tpl:/, ''), await r2.text()); } catch { toast('Não consegui abrir o modelo.'); } };
+      b.onclick = async () => { try { const r2 = await fetch('/lab/source/' + encodeURIComponent(t.id)); openInLab(t.id.replace(/^tpl:/, ''), await r2.text()); } catch { toast(tr('toast.template_failed')); } };
       box.appendChild(b);
     }
     if (!list.length) box.textContent = '';
@@ -1987,32 +2049,32 @@ $('#ccLab').onclick = () => showView('lab');
 renderMine(); renderTemplates();
 
 /* ---------- Ajustes › Dados: tamanhos e limpeza ---------- */
-const DATA_LABEL = {
-  shader_cache: ['Cache de shaders', 'Refeito sozinho na próxima vez que um shader carregar.'],
-  package_cache: ['Cache de pacotes (.livewallpaper)', 'Extrações refeitas ao carregar o pacote de novo.'],
-  ai_drafts: ['Rascunhos da IA', 'Códigos que não chegaram a ser salvos.'],
-  config_backups: ['Cópias da configuração', 'config.toml.bak-… e .invalid; vão para a Lixeira.'],
-};
+const DATA_LABEL = () => ({
+  shader_cache: [tr('ui.dl_shader'), tr('ui.dl_shader_d')],
+  package_cache: [tr('ui.dl_pack'), tr('ui.dl_pack_d')],
+  ai_drafts: [tr('ui.dl_drafts'), tr('ui.dl_drafts_d')],
+  config_backups: [tr('ui.dl_backups'), tr('ui.dl_backups_d')],
+});
 const fmtBytes = n => n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : n >= 1024 ? Math.round(n / 1024) + ' KB' : n + ' B';
 window.onDataUsage = rows => {
   const box = $('#dataRows'); box.textContent = '';
   for (const r of rows) {
-    const [name, hint] = DATA_LABEL[r.what] || [r.what, ''];
+    const [name, hint] = DATA_LABEL()[r.what] || [r.what, ''];
     const row = document.createElement('div'); row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:12px';
     const l = document.createElement('div'); l.innerHTML = '<div style="font-size:13px"></div><div class="d" style="margin:0"></div>';
     l.firstChild.textContent = `${name} · ${r.files} ${r.files === 1 ? 'item' : 'itens'} · ${fmtBytes(r.bytes)}`; l.lastChild.textContent = hint;
-    const b = document.createElement('button'); b.className = 'btn'; b.textContent = 'Limpar'; b.disabled = r.files === 0;
-    b.setAttribute('aria-label', 'Limpar ' + name);
+    const b = document.createElement('button'); b.className = 'btn'; b.textContent = tr('ui.clear'); b.disabled = r.files === 0;
+    b.setAttribute('aria-label', tr('ui.clear_aria', { name }));
     b.onclick = () => { b.disabled = true; send({ action: 'clean_data', what: r.what }); };
     row.append(l, b); box.appendChild(row);
   }
 };
-window.onDataCleaned = ev => toast(ev.files ? `Limpo: ${ev.files} ${ev.files === 1 ? 'item' : 'itens'}, ${fmtBytes(ev.bytes)} liberados.` : 'Nada para limpar.');
+window.onDataCleaned = ev => toast(ev.files ? tr(ev.files === 1 ? 'toast.cleaned_one' : 'toast.cleaned_many', { n: ev.files, size: fmtBytes(ev.bytes) }) : tr('toast.nothing_to_clean'));
 
 function renderMonitors() {
   const box = $('#monitors');
   box.innerHTML = '';
-  if (!monitors.length) { box.innerHTML = '<div class="empty" style="padding:38px 0">Nenhum monitor detectado</div>'; return; }
+  if (!monitors.length) { box.innerHTML = '<div class="empty" style="padding:38px 0">' + esc(tr('ui.no_monitor')) + '</div>'; return; }
   const minX = Math.min(...monitors.map(m => m.x ?? 0)), minY = Math.min(...monitors.map(m => m.y ?? 0));
   const maxX = Math.max(...monitors.map(m => (m.x ?? 0) + m.width)), maxY = Math.max(...monitors.map(m => (m.y ?? 0) + m.height));
   const W = (box.clientWidth || 272) - 20, H = (box.clientHeight || 104) - 20;
@@ -2027,7 +2089,7 @@ function renderMonitors() {
     el.style.height = (m.height * k - 4) + 'px';
     const cur = state.active[m.id];
     el.innerHTML = `<b>${m.id + 1}</b><span>${cur ? esc(cur.title) : '—'}</span>`;
-    el.title = `Monitor ${m.id + 1} · ${m.width}×${m.height}${cur ? ' · ' + cur.title : ''}`;
+    el.title = `${tr('ui.monitor_n', { n: m.id + 1 })} · ${m.width}×${m.height}${cur ? ' · ' + cur.title : ''}`;
     // Monitores pequenos no mapa mostram só o número (o nome fica no tooltip).
     el.classList.toggle('small', m.height * k < 56 || m.width * k < 90);
     el.onclick = () => {
@@ -2047,7 +2109,7 @@ function renderMonitors() {
     const cur = state.active[m.id];
     const row = document.createElement('button');
     row.className = 'use-row' + (m.id === state.monitor ? ' sel' : '');
-    row.innerHTML = `<i>${m.id + 1}</i><div><b>${cur ? esc(cur.title) : 'Nada aplicado'}</b><small>${m.width}×${m.height}${cur ? ' · ' + badgesFor(cur)[0] : ''}</small></div>`;
+    row.innerHTML = `<i>${m.id + 1}</i><div><b>${cur ? esc(cur.title) : esc(tr('ui.nothing_applied'))}</b><small>${m.width}×${m.height}${cur ? ' · ' + badgesFor(cur)[0] : ''}</small></div>`;
     row.onclick = () => {
       state.monitor = m.id;
       send({ action: 'select_monitor', monitor: m.id });
@@ -2065,16 +2127,16 @@ function refreshApply() {
   btn.hidden = false;
   btn.classList.toggle('is-live', !!applied);
   if (applied) {
-    btn.innerHTML = `<i class="cta-live-dot"></i><span>Em exibição</span>`;
+    btn.innerHTML = `<i class="cta-live-dot"></i><span>${esc(tr('ui.live_short'))}</span>`;
   } else {
-    btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4" fill="currentColor"/></svg><span>Aplicar</span>`;
+    btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4" fill="currentColor"/></svg><span>${esc(tr('gallery.aplicar'))}</span>`;
   }
   const stTxt = $('#heroMonStatusTxt');
   if (stTxt) {
     const mon = monitors.find(m => m.id === state.monitor);
     const cur = state.active[state.monitor];
     const res = mon ? ` (${mon.width}×${mon.height})` : '';
-    stTxt.textContent = `Tela ${state.monitor + 1}${res} · ${cur ? 'No ar: ' + cur.title : 'Sem wallpaper'}`;
+    stTxt.textContent = `${tr('ui.screen_n', { n: state.monitor + 1 })}${res} · ${cur ? tr('ui.on_air', { title: cur.title }) : tr('ui.no_wallpaper')}`;
   }
 }
 
@@ -2123,7 +2185,7 @@ function initSettings() {
     const b = document.createElement('button');
     b.className = 'sw' + (a === 'auto' ? ' auto' : '') + ((a.toUpperCase() === cur || (a === 'auto' && !/^#/.test(cur))) ? ' active' : '');
     if (a !== 'auto') b.style.background = a;
-    b.title = a === 'auto' ? 'Automático: cada wallpaper usa as próprias cores' : a;
+    b.title = a === 'auto' ? tr('ui.accent_auto') : a;
     b.onclick = () => {
       sw.querySelectorAll('.sw').forEach(x => x.classList.toggle('active', x === b));
       config.tint = a;
@@ -2138,7 +2200,7 @@ function initSettings() {
   const custom = document.createElement('button');
   const isCustom = /^#[0-9a-f]{6}$/i.test(cur) && !ACCENTS.some(a => a.toUpperCase() === cur);
   custom.className = 'sw custom' + (isCustom ? ' active' : '');
-  custom.title = 'Outra cor…';
+  custom.title = tr('ui.custom_color');
   custom.textContent = '+';
   const hex2hsv = hx => { const n = parseInt(hx.slice(1), 16), r = (n >> 16 & 255) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255;
     const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; let h = 0;
@@ -2209,6 +2271,9 @@ function initSettings() {
   paint();
   sw.appendChild(custom);
 
+  fillLangSel();
+  $('#langSel').onchange = e => { config.language = e.target.value; send({ action: 'set_language', value: e.target.value }); };
+
   const perfSet = m => document.querySelectorAll('#perfSeg button').forEach(b => b.classList.toggle('active', b.dataset.v === m));
   perfSet(config.performance_mode || 'auto');
   document.querySelectorAll('#perfSeg button').forEach(b => b.onclick = () => {
@@ -2237,12 +2302,12 @@ function initSettings() {
   $('#resetBtn').onclick = () => {
     const b = $('#resetBtn');
     if (!resetArmed) {                      // 1º clique só pede confirmação
-      b.textContent = 'Confirmar: restaurar agora';
-      resetArmed = setTimeout(() => { resetArmed = null; b.textContent = 'Restaurar padrões'; }, 6000);
+      b.textContent = tr('ui.confirm_restore');
+      resetArmed = setTimeout(() => { resetArmed = null; b.textContent = tr('ui.reset_defaults'); }, 6000);
       return;
     }
     clearTimeout(resetArmed); resetArmed = null;
-    b.textContent = 'Restaurando…';
+    b.textContent = tr('ui.restoring');
     send({ action: 'reset_config' });
   };
   initScreensaver();
@@ -2274,7 +2339,7 @@ function initScreensaver() {
     sel.innerHTML = '';
     const opt0 = document.createElement('option');
     opt0.value = '';
-    opt0.textContent = 'Mesmo wallpaper de cada monitor';
+    opt0.textContent = tr('ui.same_per_monitor');
     sel.appendChild(opt0);
     for (const e of catalog) {
       if (e.kind === 'web') continue;
@@ -2323,9 +2388,9 @@ function initPlaylist() {
   const count = () => {
     const list = currentList();
     if (scope === 'global') {
-      $('#plCount').textContent = list.length ? `${list.length} marcados` : 'Todos os shaders';
+      $('#plCount').textContent = list.length ? tr('ui.pl_marked', { n: list.length }) : tr('ui.pl_all_shaders');
     } else {
-      $('#plCount').textContent = list.length ? `${list.length} na Tela ${+scope + 1}` : `Usando fila global`;
+      $('#plCount').textContent = list.length ? tr('ui.pl_on_screen', { n: list.length, screen: +scope + 1 }) : tr('ui.pl_global');
     }
   };
 
@@ -2344,10 +2409,10 @@ function initPlaylist() {
       };
       scopeBox.appendChild(b);
     };
-    mkBtn('global', 'Global');
+    mkBtn('global', tr('ui.global'));
     for (const m of monitors) {
       const hasCustom = (pl.monitor_items[m.id] || []).length > 0;
-      mkBtn(String(m.id), `Tela ${m.id + 1}${hasCustom ? ' •' : ''}`);
+      mkBtn(String(m.id), tr('ui.screen_n', { n: m.id + 1 }) + (hasCustom ? ' •' : ''));
     }
   };
 
@@ -2359,7 +2424,7 @@ function initPlaylist() {
       const b = document.createElement('button');
       b.className = 'chip' + (list.includes(spec) ? ' active' : '');
       b.textContent = e.title || e.id;
-      b.title = e.kind === 'web' ? 'Wallpaper web (troca sem fade)' : (e.category || '');
+      b.title = e.kind === 'web' ? tr('ui.web_no_fade') : (e.category || '');
       b.onclick = () => {
         const cur = currentList();
         const on = !cur.includes(spec);
@@ -2392,7 +2457,7 @@ function initSchedule() {
     if (!sch.slots.length) {
       const empty = document.createElement('div');
       empty.style.cssText = 'font-size:11.5px;color:var(--faint);padding:2px 0';
-      empty.textContent = 'Nenhum horário configurado.';
+      empty.textContent = tr('ui.no_times');
       slotsBox.appendChild(empty);
       return;
     }
@@ -2424,12 +2489,12 @@ function initSchedule() {
       monSel.style.cssText = 'grid-column:1 / 3;width:100%;padding:5px 6px;font-size:11.5px';
       const allOpt = document.createElement('option');
       allOpt.value = '';
-      allOpt.textContent = 'Todas as telas';
+      allOpt.textContent = tr('ui.all_screens');
       monSel.appendChild(allOpt);
       for (const m of monitors) {
         const mo = document.createElement('option');
         mo.value = String(m.id);
-        mo.textContent = `Tela ${m.id + 1}`;
+        mo.textContent = tr('ui.screen_n', { n: m.id + 1 });
         monSel.appendChild(mo);
       }
       monSel.value = (slot.monitor === null || slot.monitor === undefined) ? '' : String(slot.monitor);
@@ -2441,7 +2506,7 @@ function initSchedule() {
       const delBtn = document.createElement('button');
       delBtn.className = 'btn';
       delBtn.style.cssText = 'padding:5px 8px;font-size:11px';
-      delBtn.title = 'Remover horário';
+      delBtn.title = tr('ui.remove_time');
       delBtn.textContent = '✕';
       delBtn.onclick = () => {
         sch.slots.splice(idx, 1);
@@ -2491,7 +2556,7 @@ window.updateMonitorsList = list => {
 /* O motor confirma ou recusa cada troca; só então o Studio anuncia o resultado. */
 const titleOf = path => { const e = catalog.find(x => x.path === path || x.id === path); return e ? e.title : stem(path); };
 window.onApplied = (monitor, path) => {
-  toast(monitor === null ? `${titleOf(path)} aplicado em todos os monitores` : `${titleOf(path)} aplicado no monitor ${monitor + 1}`);
+  toast(monitor === null ? tr('toast.applied_all', { title: titleOf(path) }) : tr('toast.applied_monitor', { title: titleOf(path), n: monitor + 1 }));
 };
 window.onApplyError = ({ monitors: failed, path, message, current }) => {
   // Desfaz a seleção otimista: o que continua no ar é o que o motor diz estar em `current`.
@@ -2502,18 +2567,18 @@ window.onApplyError = ({ monitors: failed, path, message, current }) => {
     (config.monitor_wallpapers = config.monitor_wallpapers || {})[id] = spec;
   }
   renderMonitors(); renderGrid(); refreshApply();
-  toast(`Não consegui carregar ${titleOf(path)}. O wallpaper anterior continua. ${message || ''}`.trim());
+  toast(tr('toast.load_failed', { title: titleOf(path), message: message || '' }).trim());
 };
 window.onConfigReset = backup => {
-  $('#resetBtn').textContent = 'Restaurar padrões';
-  toast(backup ? 'Configuração restaurada. Feche e abra o Studio para ver os valores. Cópia salva em ' + backup : 'Não consegui guardar a cópia do config.toml; nada foi alterado.');
+  $('#resetBtn').textContent = tr('ui.reset_defaults');
+  toast(backup ? tr('toast.config_restored', { path: backup }) : tr('toast.config_backup_failed'));
 };
 window.onWallpaperImported = (monitor, title, path) => {
   stModal.classList.remove('open'); $('#stCode').value = ''; $('#stTitle').value = '';
   const e = addImported(path, title);
   state.active[monitor] = e;
   renderChips(); renderGrid(); renderMonitors(); select(e); refreshDynamicSettings();
-  toast(`${title} importado e aplicado`);
+  toast(tr('toast.imported', { title }));
 };
 
 /* ---------- Eventos ---------- */
@@ -2572,7 +2637,7 @@ const impModal = $('#impModal');
 let impPending = null;
 window.onImportConfirm = (path, name, monitor) => {
   impPending = { path, monitor };
-  $('#impName').textContent = name;
+  rich($('#impBody'), 'imp.body', { name });
   impModal.classList.add('open'); $('#impCancel').focus();
 };
 const closeImp = () => { impModal.classList.remove('open'); impPending = null; };
@@ -2588,26 +2653,26 @@ document.querySelectorAll('label.switch input:not([aria-label])').forEach(i => {
 });
 document.querySelectorAll('input[type=range]:not([aria-label])').forEach(i => {
   const t = i.closest('.row')?.querySelector('.t')?.textContent.trim();
-  i.setAttribute('aria-label', t || 'Controle deslizante');
+  i.setAttribute('aria-label', t || tr('ui.slider'));
 });
 $('#ccShadertoy').onclick = () => { $('#stErr').textContent = ''; stModal.classList.add('open'); $('#stCode').focus(); };
 $('#stCancel').onclick = () => stModal.classList.remove('open');
 document.addEventListener('keydown', ev => { if (ev.key !== 'Escape') return; if ($('#renModal').classList.contains('open')) closeRename(); else if ($('#aiWiz').classList.contains('open')) { ai.wizDismissed = true; wizClose(); } else if (!$('#aiDrawer').hidden) aiDrawer(false); else if (impModal.classList.contains('open')) closeImp(); else if (stModal.classList.contains('open')) stModal.classList.remove('open'); });
 $('#stImport').onclick = () => {
   const code = $('#stCode').value;
-  if (!code.trim()) { $('#stErr').textContent = 'Cole o código do shader.'; return; }
+  if (!code.trim()) { $('#stErr').textContent = tr('ui.paste_shader'); return; }
   $('#stErr').textContent = '';
   send({ action: 'import_shadertoy', title: $('#stTitle').value.trim() || 'Shadertoy', code, monitor: state.monitor });
 };
 /* ---------- Criar com IA ---------- */
 const AI_DEFAULT_MODEL = { claude: 'claude-opus-5-5', gemini: '', openrouter: '' };
-const AI_SENT = ' A cada rodada a conversa inteira (seu pedido, o código e as imagens renderizadas até ali) é enviada de novo; nada além disso sai do computador.';
-const AI_PRIVACY = {
-  claude: 'Seu pedido e os quadros renderizados são enviados à Anthropic.',
-  gemini: 'Seu pedido e os quadros renderizados são enviados ao Google. No uso gratuito, o Google pode usar esse conteúdo para melhorar os produtos dele: não escreva dados pessoais.',
-  openrouter: 'Seu pedido e os quadros renderizados vão ao OpenRouter e ao provedor do modelo escolhido; as políticas de dados variam por modelo.',
-};
-const AI_TOOL = { psl_render: 'Renderizando o shader', psl_compile: 'Compilando', web_preview: 'Renderizando a página web', render_still: 'Renderizando imagem em alta resolução', render_page_still: 'Gerando a imagem estática', save_wallpaper: 'Salvando' };
+const AI_SENT = () => ' ' + tr('ui.ai_sent');
+const AI_PRIVACY = () => ({
+  claude: tr('ui.ai_priv_claude'),
+  gemini: tr('ui.ai_priv_gemini'),
+  openrouter: tr('ui.ai_priv_openrouter'),
+});
+const AI_TOOL = () => ({ psl_render: tr('ui.tool_render_shader'), psl_compile: tr('ui.tool_compile'), web_preview: tr('ui.tool_render_web'), render_still: tr('ui.tool_render_still'), render_page_still: tr('ui.tool_page_still'), save_wallpaper: tr('ui.tool_save') });
 const aiCfg = (config.ai = Object.assign({ provider: 'claude', models: {}, openrouter_vision: true }, config.ai || {}));
 const ai = { running: false, keys: {}, step: null, status: null, images: [] };
 
@@ -2632,20 +2697,20 @@ function aiRefreshWho() {
   const p = aiCfg.provider, el = $('#aiWho');
   const has = !!ai.keys[p];
   el.classList.toggle('off', !has);
-  el.textContent = has ? `${AI_NAME[p]} · ${aiCfg.models[p] || AI_DEFAULT_MODEL[p] || 'escolha um modelo na engrenagem'}` : `${AI_NAME[p]} · sem chave (clique na engrenagem)`;
+  el.textContent = has ? `${AI_NAME[p]} · ${aiCfg.models[p] || AI_DEFAULT_MODEL[p] || tr('ui.ai_choose_model')}` : `${AI_NAME[p]} · ${tr('ui.ai_no_key')}`;
 }
 function aiRefreshKey() {
   const has = !!ai.keys[aiCfg.provider];
   aiRefreshWho();
-  $('#aiKeyState').textContent = has ? 'Chave salva neste computador (Gerenciador de Credenciais do Windows).' : 'Nenhuma chave salva. Cole a sua e clique em Salvar.';
+  $('#aiKeyState').textContent = has ? tr('ui.ai_key_saved') : tr('ui.ai_key_none');
   $('#aiKeyDel').hidden = !has;
 }
 function aiRefreshProvider() {
   const p = aiCfg.provider;
   document.querySelectorAll('#aiProv button').forEach(b => b.classList.toggle('active', b.dataset.v === p));
-  $('#aiPrivacy').textContent = AI_PRIVACY[p] + AI_SENT;
+  $('#aiPrivacy').textContent = AI_PRIVACY()[p] + AI_SENT();
   $('#aiModel').value = aiCfg.models[p] || AI_DEFAULT_MODEL[p];
-  $('#aiModel').placeholder = p === 'claude' ? 'claude-opus-5-5' : 'Clique em "Atualizar lista"';
+  $('#aiModel').placeholder = p === 'claude' ? 'claude-opus-5-5' : tr('ui.ai_click_refresh');
   $('#aiVisionRow').hidden = p !== 'openrouter';
   $('#aiVision').checked = aiCfg.openrouter_vision !== false;
   $('#aiModels').innerHTML = '';
@@ -2655,16 +2720,16 @@ function aiRefreshProvider() {
 function aiSetRunning(on) {
   ai.running = on;
   $('#aiGo').disabled = on; $('#aiNew').disabled = on; $('#aiStop').hidden = !on;
-  $('#aiGo').textContent = on ? 'Gerando…' : 'Gerar';
+  $('#aiGo').textContent = on ? tr('ui.generating') : tr('ai.gerar');
 }
 /* Limites: o usuário digita o que quiser, dentro da faixa que o motor aceita (e que ele confirma de volta). */
 const AI_STEPS_RANGE = [1, 100], AI_TOKENS_RANGE = [10000, 10000000];
-const aiK = n => n === 1e6 ? '1 milhão' : n > 1e6 ? (n / 1e6).toLocaleString('pt-BR', { maximumFractionDigits: 2 }) + ' milhões' : (n / 1000).toLocaleString('pt-BR') + ' mil';
+const aiK = n => n === 1e6 ? tr('ui.k_one_million') : n > 1e6 ? tr('ui.k_millions', { n: numFmt(n / 1e6, { maximumFractionDigits: 2 }) }) : tr('ui.k_thousands', { n: numFmt(n / 1000) });
 function aiLimitsRefresh(steps, tokens) {
   aiCfg.max_steps = steps; aiCfg.max_total_tokens = tokens;
   $('#aiSteps').value = steps;
   $('#aiTokens').value = Math.round(tokens / 1000);
-  $('#aiLimitsNow').textContent = `Agora: ${steps} ${steps === 1 ? 'rodada' : 'rodadas'} e ${aiK(tokens)} de tokens por geração.`;
+  $('#aiLimitsNow').textContent = tr(steps === 1 ? 'ui.ai_limits_one' : 'ui.ai_limits_many', { n: steps, tokens: aiK(tokens) });
 }
 aiLimitsRefresh(aiCfg.max_steps || 24, aiCfg.max_total_tokens || 1000000);
 const clampN = (v, [lo, hi], fallback) => Number.isFinite(v) ? Math.min(hi, Math.max(lo, Math.round(v))) : fallback;
@@ -2681,16 +2746,16 @@ for (const id of ['#aiSteps', '#aiTokens']) $(id).addEventListener('keydown', e 
 /* Parou por limite: um clique continua a mesma conversa. */
 function aiContinueButton() {
   const row = document.createElement('div'); row.className = 'ai-card';
-  const b = document.createElement('button'); b.className = 'btn primary'; b.textContent = 'Continuar de onde parou';
+  const b = document.createElement('button'); b.className = 'btn primary'; b.textContent = tr('ui.ai_continue');
   b.onclick = () => {
     row.remove();
     const model = $('#aiModel').value.trim();
-    aiBubble('me', 'Continue de onde parou.'); aiSetRunning(true);
+    aiBubble('me', tr('ui.ai_continue_say')); aiSetRunning(true);
     send({ action: 'ai_start', provider: aiCfg.provider, model, vision: $('#aiVision').checked, prompt: 'Continue from where you stopped and finish the wallpaper.' });
   };
   const t = document.createElement('div'); t.className = 'meta'; t.innerHTML = '<b></b><small></small>';
-  t.firstChild.textContent = 'Geração pausada pelo seu limite';
-  t.lastChild.textContent = 'Nada foi perdido. Aumente os limites acima se quiser que ela vá mais longe.';
+  t.firstChild.textContent = tr('ui.ai_paused_t');
+  t.lastChild.textContent = tr('ui.ai_paused_d');
   row.append(t, b); aiAdd(row);
 }
 
@@ -2705,7 +2770,7 @@ function aiEmptyHint() {
   const log = $('#aiLog');
   if (log.children.length) return;
   const d = document.createElement('div'); d.className = 'ai-empty';
-  d.innerHTML = '<b style="color:var(--text)">Descreva o wallpaper que você imagina.</b><br>A conversa aparece aqui. Se a geração parar antes de salvar, o resultado fica em <b>Criar › Rascunhos da IA</b>. Provedor, chave, modelo e limites ficam na engrenagem, no canto de cima.';
+  { const hb = document.createElement('b'); hb.style.color = 'var(--text)'; hb.textContent = tr('ui.ai_empty_t'); d.replaceChildren(hb, document.createElement('br'), rt('ui.ai_empty_d')); }
   log.appendChild(d);
 }
 
@@ -2720,59 +2785,59 @@ $('#aiDrawerClose').onclick = () => aiDrawer(false);
 $('#aiScrim').onclick = () => aiDrawer(false);
 
 /* Assistente: sem nenhuma chave salva, guia da escolha do provedor até o primeiro "Gerar". */
-const WIZ_INFO = {
-  claude: { name: 'Claude (Anthropic)', blurb: 'Costuma escrever os melhores shaders e páginas. Pago por uso.', page: 'console.anthropic.com/settings/keys',
-    steps: ['Entre (ou crie uma conta) na página de chaves.', 'Adicione um crédito pequeno em <b>Billing</b>: sem saldo a chave não funciona.', 'Clique em <b>Create Key</b>, dê um nome e copie a chave (ela só aparece uma vez).'] },
-  gemini: { name: 'Gemini (Google)', blurb: 'Costuma ter uso gratuito limitado para começar. O Google pode usar o conteúdo enviado no uso gratuito.', page: 'aistudio.google.com/apikey',
-    steps: ['Entre com a sua conta Google na página de chaves.', 'Clique em <b>Create API key</b> (ou "Criar chave de API").', 'Copie a chave que aparece.'] },
-  openrouter: { name: 'OpenRouter', blurb: 'Um só acesso a vários modelos de provedores diferentes. Pago por uso.', page: 'openrouter.ai/keys',
-    steps: ['Entre (ou crie uma conta) na página de chaves.', 'Adicione crédito em <b>Credits</b>.', 'Clique em <b>Create Key</b>, dê um nome e copie a chave.'] },
-};
+const WIZ_INFO = () => ({
+  claude: { name: 'Claude (Anthropic)', blurb: tr('ui.wiz_claude_blurb'), page: 'console.anthropic.com/settings/keys',
+    steps: ['ui.wiz_claude_s1', 'ui.wiz_claude_s2', 'ui.wiz_claude_s3'] },
+  gemini: { name: 'Gemini (Google)', blurb: tr('ui.wiz_gemini_blurb'), page: 'aistudio.google.com/apikey',
+    steps: ['ui.wiz_gemini_s1', 'ui.wiz_gemini_s2', 'ui.wiz_gemini_s3'] },
+  openrouter: { name: 'OpenRouter', blurb: tr('ui.wiz_openrouter_blurb'), page: 'openrouter.ai/keys',
+    steps: ['ui.wiz_openrouter_s1', 'ui.wiz_openrouter_s2', 'ui.wiz_openrouter_s3'] },
+});
 const wiz = { step: 0, provider: 'claude', saving: false, models: [] };
-const WIZ_STEPS = ['Escolha o provedor', 'Crie a sua chave', 'Cole a chave', 'Escolha o modelo'];
+const WIZ_STEPS = () => [tr('ui.wiz_s1'), tr('ui.wiz_s2'), tr('ui.wiz_s3'), tr('ui.wiz_s4')];
 function wizRender() {
-  const st = wiz.step, p = wiz.provider, info = WIZ_INFO[p];
-  $('#wizStep').textContent = `Passo ${st + 1} de ${WIZ_STEPS.length}`;
-  $('#wizDots').innerHTML = WIZ_STEPS.map(() => '<i></i>').join('');
+  const st = wiz.step, p = wiz.provider, info = WIZ_INFO()[p];
+  $('#wizStep').textContent = tr('ui.wiz_step', { n: st + 1, total: WIZ_STEPS().length });
+  $('#wizDots').innerHTML = WIZ_STEPS().map(() => '<i></i>').join('');
   [...$('#wizDots').children].forEach((d, i) => d.classList.toggle('on', i === st));
-  $('#wizTitle').textContent = WIZ_STEPS[st];
+  $('#wizTitle').textContent = WIZ_STEPS()[st];
   const body = $('#wizBody'); body.textContent = '';
-  const add = (tag, html, cls) => { const e = document.createElement(tag); if (cls) e.className = cls; e.innerHTML = html; body.appendChild(e); return e; };
+  const add = (tag, content, cls) => { const e = document.createElement(tag); if (cls) e.className = cls; if (content instanceof Node) e.appendChild(content); else if (content) e.textContent = content; body.appendChild(e); return e; };
   $('#wizBack').style.visibility = st ? 'visible' : 'hidden';
-  $('#wizNext').textContent = st === 0 ? 'Próximo' : st === 1 ? 'Já tenho a chave' : st === 2 ? 'Salvar e continuar' : 'Começar a criar';
+  $('#wizNext').textContent = st === 0 ? tr('aiwiz.proximo') : st === 1 ? tr('ui.wiz_have_key') : st === 2 ? tr('ui.wiz_save_continue') : tr('ui.wiz_start');
   $('#wizNext').disabled = false;
   if (st === 0) {
-    add('p', 'A IA precisa de uma <b>chave de API</b>: uma senha que você cria no site do provedor. Fica só neste computador, e o app só a usa para falar com o provedor que você escolher.');
+    add('p', rt('ui.wiz_intro'));
     const opts = add('div', '', 'wiz-opts');
     for (const id of ['claude', 'gemini', 'openrouter']) {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'wiz-opt' + (id === p ? ' sel' : '');
-      b.innerHTML = `<b>${WIZ_INFO[id].name}</b><span>${WIZ_INFO[id].blurb}</span>`;
+      b.innerHTML = `<b>${esc(WIZ_INFO()[id].name)}</b><span>${esc(WIZ_INFO()[id].blurb)}</span>`;
       b.onclick = () => { wiz.provider = id; wizRender(); };
       opts.appendChild(b);
     }
   } else if (st === 1) {
-    add('p', `Vamos criar a chave do <b>${info.name}</b>.`);
+    add('p', rt('ui.wiz_create_for', { name: info.name }));
     const row = add('div', '', 'wiz-url');
-    row.innerHTML = `<code></code><button class="btn" type="button" id="wizOpen">Abrir a página</button><button class="btn" type="button" id="wizCopy">Copiar</button>`;
+    row.innerHTML = `<code></code><button class="btn" type="button" id="wizOpen">${esc(tr('ui.wiz_open_page'))}</button><button class="btn" type="button" id="wizCopy">${esc(tr('ui.copy'))}</button>`;
     row.querySelector('code').textContent = info.page;
     row.querySelector('#wizOpen').onclick = () => send({ action: 'ai_open_keypage', provider: p });
-    row.querySelector('#wizCopy').onclick = async () => { try { await navigator.clipboard.writeText('https://' + info.page); toast('Endereço copiado'); } catch { toast('Não consegui copiar.'); } };
-    add('ol', info.steps.map(x => `<li>${x}</li>`).join(''));
-    add('p', 'O preço depende do modelo e do provedor e a cobrança aparece só no painel dele. O app limita o uso de cada geração (veja na engrenagem).', 'wiz-note');
+    row.querySelector('#wizCopy').onclick = async () => { try { await navigator.clipboard.writeText('https://' + info.page); toast(tr('toast.address_copied')); } catch { toast(tr('toast.copy_failed')); } };
+    { const ol = add('ol', ''); for (const k of info.steps) { const li = document.createElement('li'); li.appendChild(rt(k)); ol.appendChild(li); } }
+    add('p', tr('ui.wiz_price'), 'wiz-note');
   } else if (st === 2) {
-    add('p', `Cole aqui a chave do <b>${info.name}</b>. Ela é guardada no Gerenciador de Credenciais do Windows, nunca em arquivo.`);
-    const inp = document.createElement('input'); inp.className = 'search'; inp.id = 'wizKey'; inp.type = 'password'; inp.placeholder = 'Cole a chave aqui';
+    add('p', rt('ui.wiz_paste', { name: info.name }));
+    const inp = document.createElement('input'); inp.className = 'search'; inp.id = 'wizKey'; inp.type = 'password'; inp.placeholder = tr('aicfg.cole_a_chave_aqui');
     inp.autocomplete = 'off'; inp.spellcheck = false; body.appendChild(inp); inp.focus();
     inp.onkeydown = e => { if (e.key === 'Enter') $('#wizNext').click(); };
     add('p', '', 'wiz-note wiz-err').id = 'wizErr';
   } else {
     aiCfg.provider = p; aiRefreshProvider();
     const cur = aiCfg.models[p] || AI_DEFAULT_MODEL[p] || '';
-    add('p', p === 'claude' ? 'Já vem um modelo padrão. Você pode trocar aqui ou depois, na engrenagem.' : 'Escolha um dos modelos que a sua conta pode usar (a lista vem do provedor).');
+    add('p', tr(p === 'claude' ? 'ui.wiz_model_default' : 'ui.wiz_model_pick'));
     const sel = document.createElement('select'); sel.className = 'search'; sel.id = 'wizModel'; sel.style.width = '100%';
     const fill = () => {
       const ids = [...new Set([cur, ...wiz.models].filter(Boolean))];
-      sel.innerHTML = ids.length ? ids.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('') : '<option value="">Carregando a lista…</option>';
+      sel.innerHTML = ids.length ? ids.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('') : '<option value="">' + esc(tr('ui.loading_list')) + '</option>';
       if (cur) sel.value = cur;
       $('#wizNext').disabled = !sel.value;
     };
@@ -2791,7 +2856,7 @@ $('#wizBack').onclick = () => { if (wiz.step) { wiz.step--; wizRender(); } };
 $('#wizNext').onclick = () => {
   if (wiz.step === 2) {
     const key = ($('#wizKey').value || '').trim();
-    if (!key) { $('#wizErr').textContent = 'Cole a chave primeiro.'; return; }
+    if (!key) { $('#wizErr').textContent = tr('toast.paste_key'); return; }
     wiz.saving = true; $('#wizNext').disabled = true;
     send({ action: 'ai_set_key', provider: wiz.provider, key });
     return;                       // segue quando o motor confirma (evento `keys`)
@@ -2799,7 +2864,7 @@ $('#wizNext').onclick = () => {
   if (wiz.step === 3) {
     const m = ($('#wizModel').value || '').trim();
     aiCfg.provider = wiz.provider; if (m) aiCfg.models[wiz.provider] = m; $('#aiModel').value = m;
-    aiRefreshProvider(); wizClose(); $('#aiPrompt').focus(); toast('Tudo pronto. Descreva o wallpaper.');
+    aiRefreshProvider(); wizClose(); $('#aiPrompt').focus(); toast(tr('toast.ai_ready'));
     return;
   }
   wiz.step++; wizRender();
@@ -2812,23 +2877,23 @@ function aiMaybeWizard() {
 function aiDraft(d, end) {
   const card = document.createElement('div'); card.className = 'ai-card draft';
   const meta = document.createElement('div'); meta.className = 'meta'; meta.innerHTML = '<b></b><small></small>';
-  meta.firstChild.textContent = end === 'completed' ? 'Esta versão não foi salva' : 'Rascunho recuperado (a geração parou antes de salvar)';
-  meta.lastChild.textContent = d.path ? 'Guardado em ' + d.path : 'Não consegui guardar em disco; copie o código abaixo.';
+  meta.firstChild.textContent = end === 'completed' ? tr('ui.ai_draft_unsaved') : tr('ui.ai_draft_recovered');
+  meta.lastChild.textContent = d.path ? tr('ui.saved_at', { path: d.path }) : tr('ui.ai_save_failed');
   card.appendChild(meta);
   const act = document.createElement('div'); act.className = 'actions';
-  const copy = document.createElement('button'); copy.className = 'btn'; copy.textContent = 'Copiar código';
-  copy.onclick = async () => { try { await navigator.clipboard.writeText(d.code); toast('Código copiado'); } catch { toast('Não consegui copiar; abra o arquivo guardado.'); } };
+  const copy = document.createElement('button'); copy.className = 'btn'; copy.textContent = tr('ui.copy_code');
+  copy.onclick = async () => { try { await navigator.clipboard.writeText(d.code); toast(tr('toast.code_copied')); } catch { toast(tr('toast.copy_failed_file')); } };
   act.appendChild(copy);
   if (d.kind === 'shader' && d.language === 'hlsl') {
-    const lab = document.createElement('button'); lab.className = 'btn primary'; lab.textContent = 'Abrir no Lab';
+    const lab = document.createElement('button'); lab.className = 'btn primary'; lab.textContent = tr('ui.open_in_lab');
     lab.onclick = () => openInLab('rascunho_ia', d.code); act.appendChild(lab);
   } else if (d.kind === 'web' && d.path) {
-    const imp = document.createElement('button'); imp.className = 'btn primary'; imp.textContent = 'Importar como wallpaper';
-    imp.title = 'Copia a página para os seus wallpapers e aplica no monitor selecionado (pede confirmação)';
+    const imp = document.createElement('button'); imp.className = 'btn primary'; imp.textContent = tr('ui.import_as_wallpaper');
+    imp.title = tr('ui.import_sel_web');
     imp.onclick = () => send({ action: 'import_file', path: d.path, monitor: state.monitor }); act.appendChild(imp);
   } else if (d.kind === 'shader') {
-    const imp = document.createElement('button'); imp.className = 'btn primary'; imp.textContent = 'Importar como wallpaper';
-    imp.title = 'Converte o shader e aplica no monitor selecionado (como "Colar do Shadertoy")';
+    const imp = document.createElement('button'); imp.className = 'btn primary'; imp.textContent = tr('ui.import_as_wallpaper');
+    imp.title = tr('ui.import_sel_shader');
     imp.onclick = () => send({ action: 'import_shadertoy', title: 'Rascunho IA', code: d.code, monitor: state.monitor }); act.appendChild(imp);
   }
   card.appendChild(act); aiAdd(card);
@@ -2845,16 +2910,16 @@ function aiSaved(ev) {
   meta.innerHTML = '<b></b><small></small>'; meta.firstChild.textContent = ev.title; meta.lastChild.textContent = ev.path;
   card.appendChild(meta);
   const act = document.createElement('div'); act.className = 'actions';
-  const here = document.createElement('button'); here.className = 'btn primary'; here.textContent = 'Aplicar neste monitor';
+  const here = document.createElement('button'); here.className = 'btn primary'; here.textContent = tr('ui.apply_this_monitor');
   here.onclick = () => { send({ action: 'set_wallpaper', monitor: state.monitor, path: ev.path }); state.active[state.monitor] = e; renderMonitors(); renderGrid(); refreshApply(); };
-  const all = document.createElement('button'); all.className = 'btn'; all.textContent = 'Em todos';
+  const all = document.createElement('button'); all.className = 'btn'; all.textContent = tr('ui.all_monitors');
   all.onclick = () => { send({ action: 'sync_all', path: ev.path }); monitors.forEach(m => state.active[m.id] = e); renderMonitors(); renderGrid(); refreshApply(); };
   act.append(here, all);
   if (/\.hlsl$/i.test(ev.path)) {                  // ajustar: abre o shader salvo no Lab (código e parâmetros)
-    const lab = document.createElement('button'); lab.className = 'btn'; lab.textContent = 'Ajustar no Lab';
+    const lab = document.createElement('button'); lab.className = 'btn'; lab.textContent = tr('ui.tweak_in_lab');
     lab.onclick = async () => {
       try { const r = await fetch('/lab/open?path=' + encodeURIComponent(ev.path)); if (!r.ok) throw new Error(await r.text()); openInLab(ev.title, await r.text()); }
-      catch (err) { toast('Não consegui abrir no Lab: ' + err.message); }
+      catch (err) { toast(tr('toast.lab_failed', { msg: err.message })); }
     };
     act.appendChild(lab);
   }
@@ -2868,7 +2933,7 @@ window.onAiEvent = ev => {
       if (wiz.saving) {
         wiz.saving = false;
         if (ai.keys[wiz.provider]) { wiz.step = 3; wizRender(); }
-        else { $('#wizNext').disabled = false; const e = $('#wizErr'); if (e) e.textContent = 'Não consegui salvar a chave. Confira se copiou inteira e tente de novo.'; }
+        else { $('#wizNext').disabled = false; const e = $('#wizErr'); if (e) e.textContent = tr('ui.wiz_key_failed'); }
       }
       if ($('#view-ai').classList.contains('active')) aiMaybeWizard();
       break;
@@ -2878,18 +2943,18 @@ window.onAiEvent = ev => {
       if (ev.error) { toast(ev.error); break; }
       wiz.models = (ev.models || []).map(m => m.id); if (wiz.fillModels) wiz.fillModels();
       $('#aiModels').innerHTML = (ev.models || []).map(m => `<option value="${m.id.replace(/"/g, '&quot;')}">${(m.label || '').replace(/</g, '&lt;')}</option>`).join('');
-      toast(`${(ev.models || []).length} modelos. Clique no campo para escolher.`);
+      toast(tr('toast.models_count', { n: (ev.models || []).length }));
       break;
     }
     case 'reset': $('#aiLog').innerHTML = ''; ai.status = ai.step = null; aiEmptyHint(); break;
     case 'error': aiSetRunning(false); aiClearStatus(); aiBubble('err', ev.message); break;
     case 'started': aiSetRunning(true); ai.images = []; break;
-    case 'thinking': aiStatus('Pensando…'); break;
+    case 'thinking': aiStatus(tr('ui.ai_thinking')); break;
     case 'said': aiClearStatus(); aiBubble('', ev.text); break;
     case 'tool': {
       aiClearStatus();
       const d = document.createElement('div'); d.className = 'ai-step';
-      d.innerHTML = '<span class="mark">⏳</span>'; d.append(`${AI_TOOL[ev.name] || ev.name} · ${ev.summary}`);
+      d.innerHTML = '<span class="mark">⏳</span>'; d.append(`${AI_TOOL()[ev.name] || ev.name} · ${ev.summary}`);
       ai.step = aiAdd(d);
       break;
     }
@@ -2906,16 +2971,16 @@ window.onAiEvent = ev => {
       d.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
       break;
     }
-    case 'saved': if (ev.auto) aiBubble('', 'A geração parou sem salvar, então guardei a melhor versão que ela tinha renderizado. Veja abaixo; para refinar, escreva o que mudar ou clique em Continuar.'); aiSaved(ev); break;
+    case 'saved': if (ev.auto) aiBubble('', tr('ui.ai_autosaved')); aiSaved(ev); break;
     case 'limits': aiLimitsRefresh(ev.max_steps, ev.max_total_tokens); break;
     case 'done': {
       aiSetRunning(false); aiClearStatus();
       if (ev.message) aiBubble(ev.end === 'failed' || ev.end === 'refused' ? 'err' : '', ev.message);
-      if (ev.end === 'cancelled') aiBubble('', 'Cancelado.');
+      if (ev.end === 'cancelled') aiBubble('', tr('ui.ai_cancelled'));
       if (ev.end === 'step_limit' || ev.end === 'token_limit') aiContinueButton();
       if (ev.draft) { aiDraft(ev.draft, ev.end); loadDrafts(); }
       const u = ev.usage || {}; const k = n => n >= 1000 ? (n / 1000).toFixed(1) + ' mil' : n;
-      if (ev.steps) { const s = document.createElement('div'); s.className = 'ai-usage'; s.textContent = `${ev.steps} ${ev.steps === 1 ? 'passo' : 'passos'} · ${k(u.input + (u.cached || 0))} tokens lidos · ${k(u.output)} escritos`; aiAdd(s); }
+      if (ev.steps) { const s = document.createElement('div'); s.className = 'ai-usage'; s.textContent = tr(ev.steps === 1 ? 'ui.ai_usage_one' : 'ui.ai_usage_many', { n: ev.steps, read: k(u.input + (u.cached || 0)), written: k(u.output) }); aiAdd(s); }
       break;
     }
   }
@@ -2923,15 +2988,15 @@ window.onAiEvent = ev => {
 document.querySelectorAll('#aiProv button').forEach(b => b.onclick = () => { aiCfg.provider = b.dataset.v; aiRefreshProvider(); });
 $('#aiModel').onchange = () => { aiCfg.models[aiCfg.provider] = $('#aiModel').value.trim(); };
 $('#aiVision').onchange = () => { aiCfg.openrouter_vision = $('#aiVision').checked; };
-$('#aiKeySave').onclick = () => { const k = $('#aiKey').value.trim(); if (!k) return toast('Cole a chave primeiro.'); send({ action: 'ai_set_key', provider: aiCfg.provider, key: k }); $('#aiKey').value = ''; toast('Chave salva'); };
-$('#aiKeyDel').onclick = () => { send({ action: 'ai_set_key', provider: aiCfg.provider, key: '' }); toast('Chave removida'); };
-$('#aiRefresh').onclick = () => { send({ action: 'ai_models', provider: aiCfg.provider }); toast('Buscando modelos…'); };
-$('#aiStop').onclick = () => { send({ action: 'ai_cancel' }); aiStatus('Cancelando…'); };
+$('#aiKeySave').onclick = () => { const k = $('#aiKey').value.trim(); if (!k) return toast(tr('toast.paste_key')); send({ action: 'ai_set_key', provider: aiCfg.provider, key: k }); $('#aiKey').value = ''; toast(tr('toast.key_saved')); };
+$('#aiKeyDel').onclick = () => { send({ action: 'ai_set_key', provider: aiCfg.provider, key: '' }); toast(tr('toast.key_removed')); };
+$('#aiRefresh').onclick = () => { send({ action: 'ai_models', provider: aiCfg.provider }); toast(tr('toast.fetching_models')); };
+$('#aiStop').onclick = () => { send({ action: 'ai_cancel' }); aiStatus(tr('ui.ai_cancelling')); };
 $('#aiNew').onclick = () => send({ action: 'ai_new' });
 $('#aiGo').onclick = () => {
   const prompt = $('#aiPrompt').value.trim();
-  if (!prompt) return toast('Descreva o wallpaper que você quer.');
-  if (!ai.keys[aiCfg.provider]) { toast(`Falta a chave do ${AI_NAME[aiCfg.provider]}.`); return wizOpen(); }
+  if (!prompt) return toast(tr('toast.describe_prompt'));
+  if (!ai.keys[aiCfg.provider]) { toast(tr('toast.missing_key', { name: AI_NAME[aiCfg.provider] })); return wizOpen(); }
   const model = $('#aiModel').value.trim(); aiCfg.models[aiCfg.provider] = model;
   aiBubble('me', prompt); $('#aiPrompt').value = '';
   aiSetRunning(true);
@@ -2992,7 +3057,7 @@ function renderFeatured() {
 $('#freezeBtn').onclick = () => {
   const e = state.selected;
   if (!e || look(e) !== 'shader') return;
-  toast('Renderizando em 4K…');
+  toast(tr('toast.freezing'));
   send({ action: 'freeze_wallpaper', spec: e.path, monitor: state.monitor });
 };
 $('#search').oninput = e => {
@@ -3010,9 +3075,9 @@ if ($('#fgSearch')) {
 function renderStatus() {
   const b = $('#pauseBtn');
   b.innerHTML = state.paused ? '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>' : '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>';
-  b.title = state.paused ? 'Retomar' : 'Pausar';
-  const label = state.paused ? 'Pausado' : state.perfActive ? 'Modo desempenho' : 'Rodando';
-  const sub = `${monitors.length} monitor${monitors.length === 1 ? '' : 'es'} · ${config.target_fps || 30} fps`;
+  b.title = state.paused ? tr('ui.resume') : tr('ui.pause');
+  const label = state.paused ? tr('ui.paused') : state.perfActive ? tr('dock.modo_desempenho') : tr('nav.rodando');
+  const sub = `${plural(monitors.length, 'ui.monitor_one', 'ui.monitor_many')} · ${config.target_fps || 30} fps`;
   $('#status').classList.toggle('paused', state.paused);
   $('#status span').textContent = label;
   $('#statusFps').textContent = sub;
@@ -3055,30 +3120,30 @@ function decorateSettings() {
   }
   const logo = document.querySelector('.brand svg');
   $('#setLogo').outerHTML = logo.outerHTML.replace('<svg ', '<svg id="setLogo" ');
-  const chips = [`${monitors.length} monitor${monitors.length === 1 ? '' : 'es'}`, `${catalog.length} wallpapers`, `${config.target_fps || 30} fps`];
+  const chips = [plural(monitors.length, 'ui.monitor_one', 'ui.monitor_many'), tr('ui.n_wallpapers', { n: catalog.length }), `${config.target_fps || 30} fps`];
   $('#setChips').innerHTML = chips.map(c => `<span>${c}</span>`).join('');
 }
 
 /* ---------- Sobre ---------- */
 function decorateAbout() {
   $('#aboutLogo').outerHTML = document.querySelector('.brand svg').outerHTML.replace('<svg ', '<svg id="aboutLogo" ');
-  $('#aboutVer').textContent = 'Versão ' + (INIT.version || '—');
+  $('#aboutVer').textContent = tr('ui.version', { v: INIT.version || '—' });
   const shaders = catalog.filter(e => e.kind === 'shader').length, web = catalog.filter(e => e.kind === 'web').length;
-  $('#aboutStats').innerHTML = [[catalog.length, 'wallpapers'], [shaders, 'shaders'], [web, 'páginas web'], [monitors.length, monitors.length === 1 ? 'monitor' : 'monitores']]
-    .map(([n, l]) => `<div class="stat"><b>${n}</b><span>${l}</span></div>`).join('');
+  $('#aboutStats').innerHTML = [[catalog.length, tr('ui.stat_wallpapers')], [shaders, tr('ui.stat_shaders')], [web, tr('ui.stat_web')], [monitors.length, tr(monitors.length === 1 ? 'ui.stat_monitor' : 'ui.stat_monitors')]]
+    .map(([n, l]) => `<div class="stat"><b>${n}</b><span>${esc(l)}</span></div>`).join('');
   $('#aboutTour').onclick = () => openTour();
   $('#aboutFolder').onclick = () => send({ action: 'open_config_folder' });
 }
 
 /* ---------- Tour de boas-vindas ---------- */
 const TOUR = [
-  { title: 'Bem-vindo ao IsNotAEngine', text: 'Wallpapers animados de verdade, desenhados pela GPU direto no seu desktop. Em um minuto você vê onde fica cada coisa.', center: true },
-  { sel: '.stage', step: 'Prévia', title: 'Veja antes de aplicar', text: 'O palco mostra o wallpaper selecionado rodando ao vivo, com o mesmo código que vai para o desktop.' },
-  { sel: '.dock', step: 'Monitores', title: 'Escolha a tela', text: 'Clique num monitor e em Aplicar, ou use Aplicar em todos. A lista embaixo mostra o que está em cada tela.' },
-  { sel: '#grid', step: 'Galeria', title: 'Explore a galeria', text: 'Filtre por categoria ou busque pelo nome. Passe o mouse num card para animar a miniatura.' },
-  { sel: '.nav[data-view=settings]', step: 'Ajustes', title: 'Deixe do seu jeito', text: 'Taxa de quadros, cor de destaque, interação com o mouse, pausa automática, modo desempenho para jogos e playlist ficam em Ajustes.' },
-  { sel: '.nav[data-view=create]', step: 'Criar', title: 'Crie e traga os seus', text: 'Em Criar ficam o Lab, a IA, a importação de arquivos, o Shadertoy e páginas da internet, além dos seus wallpapers (que dá para remover).' },
-  { title: 'Tudo pronto', text: 'Escolha um wallpaper e aplique. Você pode rever este tour em Ajustes quando quiser.', center: true, last: true },
+  { title: 'tour.t0_title', text: 'tour.t0_text', center: true },
+  { sel: '.stage', step: 'tour.t1_step', title: 'tour.t1_title', text: 'tour.t1_text' },
+  { sel: '.dock', step: 'tour.t2_step', title: 'tour.t2_title', text: 'tour.t2_text' },
+  { sel: '#grid', step: 'tour.t3_step', title: 'tour.t3_title', text: 'tour.t3_text' },
+  { sel: '.nav[data-view=settings]', step: 'tour.t4_step', title: 'tour.t4_title', text: 'tour.t4_text' },
+  { sel: '.nav[data-view=create]', step: 'tour.t5_step', title: 'tour.t5_title', text: 'tour.t5_text' },
+  { title: 'tour.t6_title', text: 'tour.t6_text', center: true, last: true },
 ];
 let tourIdx = 0;
 function openTour() {
@@ -3096,11 +3161,11 @@ function closeTour() {
 }
 function showTourStep() {
   const st = TOUR[tourIdx], card = $('#tourCard'), hole = $('#tourHole');
-  $('#tourStep').textContent = st.step || (st.last ? '' : 'Boas-vindas');
-  $('#tourTitle').textContent = st.title;
-  $('#tourText').textContent = st.text;
+  $('#tourStep').textContent = st.step ? tr(st.step) : (st.last ? '' : tr('tour.welcome'));
+  $('#tourTitle').textContent = tr(st.title);
+  $('#tourText').textContent = tr(st.text);
   $('#tourBack').style.visibility = tourIdx ? 'visible' : 'hidden';
-  $('#tourNext').textContent = st.last ? 'Começar' : tourIdx ? 'Próximo' : 'Fazer o tour';
+  $('#tourNext').textContent = st.last ? tr('tour.start') : tourIdx ? tr('aiwiz.proximo') : tr('tour.do_tour');
   $('#tourSkip').style.display = st.last ? 'none' : '';
   [...$('#tourDots').children].forEach((d, i) => d.classList.toggle('on', i === tourIdx));
   card.classList.toggle('center', !!st.center);
@@ -3157,7 +3222,7 @@ renderMonitors();
 renderGrid();
 if ($('#heroMonStatus')) {
   $('#heroMonStatus').style.cursor = 'pointer';
-  $('#heroMonStatus').title = 'Clique para localizar o wallpaper em execução na lista';
+  $('#heroMonStatus').title = tr('ui.locate_title');
   $('#heroMonStatus').onclick = () => {
     const cur = state.active[state.monitor];
     if (cur) select(cur, true);

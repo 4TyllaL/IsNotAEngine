@@ -105,6 +105,7 @@ Vídeos de fábrica ficam em `assets/wallpapers/videos/` (veja o [README da past
 | Canal de controle (named pipe) | [docs/CONTROL_PIPE.md](docs/CONTROL_PIPE.md) |
 | Desempenho e modo jogo | [docs/performance.md](docs/performance.md) |
 | Catálogo | [docs/catalog.md](docs/catalog.md) |
+| Idiomas da interface | [docs/i18n.md](docs/i18n.md) |
 | Privacidade | [docs/PRIVACY.md](docs/PRIVACY.md) |
 | Segurança | [docs/SECURITY-REVIEW.md](docs/SECURITY-REVIEW.md) |
 | Assinatura de binários | [docs/signing.md](docs/signing.md) |

@@ -316,6 +316,13 @@ pub struct EngineConfig {
     pub show_console: bool,
     #[serde(default)]
     pub performance_mode: PerformanceMode,
+    /// Idioma da interface: `auto` (segue o Windows) ou uma etiqueta (`pt-BR`, `en-US`, `ja-JP`...).
+    #[serde(default = "default_language")]
+    pub language: String,
+}
+
+fn default_language() -> String {
+    crate::i18n::AUTO.to_string()
 }
 
 impl Default for EngineConfig {
@@ -351,6 +358,7 @@ impl Default for EngineConfig {
             tour_done: false,
             show_console: false,
             performance_mode: PerformanceMode::Auto,
+            language: default_language(),
         }
     }
 }
@@ -431,10 +439,11 @@ impl EngineConfig {
 
     /// Padrões de fábrica, preservando o tour já visto e as preferências da IA.
     pub fn reset_to_defaults(&mut self) {
-        let (tour_done, ai) = (self.tour_done, self.ai.clone());
+        let (tour_done, ai, language) = (self.tour_done, self.ai.clone(), self.language.clone());
         *self = Self::default();
         self.tour_done = tour_done;
         self.ai = ai;
+        self.language = language;
     }
 
     /// Guarda um valor de parâmetro. `false` (e nada muda) se o spec, o nome ou o valor forem

@@ -12,6 +12,7 @@ mod console;
 mod control;
 mod desktop;
 mod engine;
+mod i18n;
 mod import;
 mod lab;
 mod mcp;

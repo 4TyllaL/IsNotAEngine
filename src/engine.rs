@@ -62,6 +62,8 @@ pub enum EngineCommand {
     CleanData(String),
     /// Permissão de dados locais para um site remoto: (origem, tipo, valor).
     SetTourDone(bool),
+    /// Idioma da interface (`auto` ou uma etiqueta). Validado no motor.
+    SetLanguage(String),
     ImportShadertoy { title: String, code: String, monitor: usize },
     /// Renderiza um shader em alta resolução (4K) como PNG e aplica como imagem estática.
     FreezeWallpaper { spec: String, monitor: usize },
@@ -386,6 +388,12 @@ impl Engine {
                 let tx = cmd_tx.clone();
                 move |val| {
                     let _ = tx.send(EngineCommand::SetShowConsole(val));
+                }
+            }),
+            on_language_change: Box::new({
+                let tx = cmd_tx.clone();
+                move |lang| {
+                    let _ = tx.send(EngineCommand::SetLanguage(lang));
                 }
             }),
             on_tour_done: Box::new({
@@ -869,6 +877,20 @@ impl Engine {
                     self.config.show_console = val;
                     crate::console::set_visible(val);
                     let _ = self.config.save();
+                }
+                EngineCommand::SetLanguage(raw) => {
+                    // `auto` ou uma etiqueta válida; qualquer outra coisa é ignorada (nada de lixo no config.toml).
+                    let lang = if raw.trim().eq_ignore_ascii_case(crate::i18n::AUTO) {
+                        Some(crate::i18n::AUTO.to_string())
+                    } else {
+                        crate::i18n::normalize_locale(&raw)
+                    };
+                    if let Some(lang) = lang {
+                        info!(language = %lang, "Idioma alterado via Studio");
+                        self.config.language = lang;
+                        let _ = self.config.save();
+                        self.notify_language();
+                    }
                 }
                 EngineCommand::SetTourDone(val) => {
                     self.config.tour_done = val;
@@ -1821,6 +1843,16 @@ impl Engine {
         self.update_performance();
         self.tray_wallpapers = None; // força o menu da bandeja a refletir a escolha
         self.notify_performance();
+    }
+
+    /// Manda ao Studio o catálogo do idioma efetivo (o Studio reaplica os textos sem recarregar).
+    fn notify_language(&self) {
+        if let Some(studio) = &self.studio {
+            studio.eval_script(&format!(
+                "window.onI18n && window.onI18n({});",
+                crate::i18n::bundle_json(&self.config.language)
+            ));
+        }
     }
 
     fn notify_performance(&self) {

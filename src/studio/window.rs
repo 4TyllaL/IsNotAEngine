@@ -124,6 +124,8 @@ pub struct StudioCallbacks {
     pub on_screensaver_change: Box<dyn Fn(crate::config::ScreensaverConfig) + Send + Sync>,
     pub on_start_screensaver: Box<dyn Fn() + Send + Sync>,
     pub on_tour_done: Box<dyn Fn(bool) + Send + Sync>,
+    /// Idioma escolhido nos Ajustes (`auto` ou etiqueta como `pt-BR`).
+    pub on_language_change: Box<dyn Fn(String) + Send + Sync>,
     pub on_show_console: Box<dyn Fn(bool) + Send + Sync>,
     pub on_performance_mode: Box<dyn Fn(crate::config::PerformanceMode) + Send + Sync>,
 }
@@ -238,6 +240,7 @@ impl StudioWindow {
                  catalog: {},\n\
                  imported: {},\n\
                  factory: {},\n\
+                 i18n: {},\n\
                  version: \"{}\"\n\
                  }};\n",
                 config_json,
@@ -245,6 +248,7 @@ impl StudioWindow {
                 catalog::catalog_json(),
                 serde_json::to_string(&crate::import::list_imported(&EngineConfig::config_path().parent().unwrap_or(Path::new(".")).join("wallpapers"))).unwrap_or_else(|_| "[]".into()),
                 serde_json::to_string(&crate::wallpaper::factory::list()).unwrap_or_else(|_| "[]".into()),
+                crate::i18n::bundle_json(&config.language),
                 env!("CARGO_PKG_VERSION")
             );
 
@@ -784,6 +788,12 @@ fn handle_ipc_message(req: &str, cbs: &Arc<StudioCallbacks>, hwnd: HWND) {
                 "set_tour_done" => {
                     let val = v.get("value").and_then(|val| val.as_bool()).unwrap_or(true);
                     (cbs.on_tour_done)(val);
+                }
+                "set_language" => {
+                    // O motor valida e normaliza; aqui só se limita o tamanho para não carregar lixo.
+                    if let Some(lang) = v.get("value").and_then(|val| val.as_str()).filter(|s| s.len() <= 35) {
+                        (cbs.on_language_change)(lang.to_string());
+                    }
                 }
                 "set_performance_mode" => {
                     if let Some(mode) = v.get("value").and_then(|val| val.as_str()).and_then(crate::config::PerformanceMode::parse) {
@@ -1325,6 +1335,7 @@ mod tests {
             on_screensaver_change: Box::new(|_| {}),
             on_start_screensaver: Box::new(|| {}),
             on_tour_done: Box::new(|_| {}),
+            on_language_change: Box::new(|_| {}),
             on_show_console: Box::new(|_| {}),
             on_performance_mode: Box::new(|_| {}),
         };

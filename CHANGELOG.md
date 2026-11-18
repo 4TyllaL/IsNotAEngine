@@ -1,5 +1,8 @@
 # Changelog
 
+## Não lançado
+- Idiomas da interface: base de i18n com português (fonte) e inglês, seletor em Ajustes (`Automático` segue o Windows), troca sem recarregar e pacotes de tradução do usuário em `%LOCALAPPDATA%\IsNotAEngine\i18n\`, validados antes de uso. Veja `docs/i18n.md`.
+
 ## 1.0.0 — 2026-10-16
 Primeira versão pública.
 
