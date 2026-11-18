@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Desempenho: wallpapers de vídeo agora são decodificados e convertidos na GPU (antes, em software na CPU). Nos vídeos de teste, a CPU por quadro caiu de ~30 ms para ~0,5 ms em 1080p e de ~118 ms para ~0,8 ms em 4K (cerca de 90% e 350% de um núcleo a 30 fps, antes; 1 a 3%, depois). Vídeos que a GPU não decodifica seguem pelo caminho antigo. Medida e ressalvas em `docs/performance.md`.
 - Idiomas: títulos, descrições, categorias e parâmetros dos wallpapers embutidos e dos modelos do Lab, as mensagens da IA e do HTTP e o rótulo do seletor de arquivos agora aceitam tradução; o assistente de IA escreve no idioma da interface; datas seguem o idioma. Catálogo com 630 chaves.
 - Idiomas: o menu da bandeja, as mensagens do motor (importar, congelar, remover, Shadertoy) e a página do Shader Lab agora seguem o idioma escolhido, com o mesmo catálogo (510 chaves) e a mesma tradução por IA.
 - Segurança: WebRTC bloqueado nos wallpapers e nas prévias (não passava pela CSP e podia vazar o IP), `sandbox` também no header das prévias importadas, CSP dos wallpapers com `base-uri`/`form-action` fechados e `dns-prefetch` desligado. Veja F7 a F9 em `docs/SECURITY-REVIEW.md`.

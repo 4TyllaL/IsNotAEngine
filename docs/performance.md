@@ -136,6 +136,37 @@ Brutos da rodada da manhã com a versão nova (rodada de `perf-sample`, também 
 (CPU 88 a 94%, GPU 8,6%).
 O custo restante está quase todo no processo de GPU e nos renderizadores do WebView2 (3 telas), não no motor.
 
+### Vídeo: decodificação na GPU (2026-11-17)
+
+Antes, o vídeo era decodificado e convertido de cor **em software, na CPU**: o `MF_READWRITE_ENABLE_HARDWARE_TRANSFORMS`
+sozinho não ativa a decodificação por GPU, que só entra quando o Media Foundation recebe o gerenciador de dispositivo D3D
+(`MF_SOURCE_READER_D3D_MANAGER`). Cada quadro ainda passava por duas cópias de memória (uma só para guardar a última captura).
+Agora o dispositivo D3D11 nasce com `VIDEO_SUPPORT` e proteção multithread, o leitor recebe o gerenciador, o quadro chega como
+textura da GPU e é copiado GPU para GPU; a captura (`snapshot_rgba`) passou a ler a textura sob demanda. Se o sistema, o driver
+ou o vídeo não permitirem (a sondagem abre o arquivo e confere o primeiro quadro), o caminho antigo por CPU continua valendo.
+
+Medição (`video_decode_bench`: 20 quadros de aquecimento e 150 medidos, CPU do processo inteiro, usuário + núcleo, todas as
+threads), vídeos H.264 sintéticos de 8 s a 30 fps gerados com `ffmpeg testsrc2`, AMD Ryzen 5 5600G + Radeon RX 7600,
+duas rodadas por linha:
+
+| Vídeo | CPU por quadro antes | CPU por quadro depois | A 30 fps (% de um núcleo) |
+| --- | --- | --- | --- |
+| 1920x1080 | 29,1 a 30,5 ms | 0,3 a 0,9 ms | 87 a 92% → 1 a 3% |
+| 3840x2160 | 116,6 a 119,3 ms | 0,7 a 0,8 ms | 350 a 358% → 2,2 a 2,5% |
+| 640x360, H.264 de 10 bits ou 4:4:4 | n/d | ~10 ms (cai na CPU, toca igual) | ~31 a 33% |
+
+Corretude: os testes comparam o quadro da GPU com o da CPU (mesmo quadro, mesma imagem: sem viés de cor, sem deslocamento de
+pixel, diferença média por canal ~3 em 255, por causa da filtragem de croma) e desenham o quadro pelo shader real nos dois caminhos.
+
+O que isto **não** mede: tempo de GPU (a decodificação e a cópia passam a gastar GPU, que não foi medida), vários monitores ao
+mesmo tempo, o app inteiro com Present na tela, outros codecs (só H.264) nem outras GPUs. As medições usaram o perfil de teste
+padrão (debug); o custo está no Media Foundation e no driver, não no código Rust, mas não repeti em release. Para repetir:
+
+```powershell
+$env:INAE_BENCH_VIDEO = "C:\caminho\video.mp4"
+cargo test --release video_decode_bench -- --ignored --nocapture
+```
+
 ## Comparar com outros programas
 
 Só é válido com **conteúdo equivalente** (mesma cena, resolução, taxa de quadros e áudio) e nas mesmas condições

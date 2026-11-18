@@ -83,21 +83,37 @@ impl GpuContext {
             let mut device = None;
             let mut context = None;
 
-            D3D11CreateDevice(
-                None,
-                D3D_DRIVER_TYPE_HARDWARE,
-                HMODULE::default(),
-                D3D11_CREATE_DEVICE_BGRA_SUPPORT,
-                Some(&[D3D_FEATURE_LEVEL_11_0]),
-                D3D11_SDK_VERSION,
-                Some(&mut device),
-                None,
-                Some(&mut context),
-            )?;
+            // `VIDEO_SUPPORT` deixa o Media Foundation decodificar vídeo na GPU deste mesmo dispositivo; se o driver
+            // não aceitar a flag, cai no dispositivo comum (o vídeo então usa o caminho por CPU).
+            let create = |flags: D3D11_CREATE_DEVICE_FLAG, device: &mut Option<ID3D11Device>, context: &mut Option<ID3D11DeviceContext>| {
+                D3D11CreateDevice(
+                    None,
+                    D3D_DRIVER_TYPE_HARDWARE,
+                    HMODULE::default(),
+                    flags,
+                    Some(&[D3D_FEATURE_LEVEL_11_0]),
+                    D3D11_SDK_VERSION,
+                    Some(device),
+                    None,
+                    Some(context),
+                )
+            };
+            if create(D3D11_CREATE_DEVICE_BGRA_SUPPORT | D3D11_CREATE_DEVICE_VIDEO_SUPPORT, &mut device, &mut context).is_err() {
+                warn!("Dispositivo com suporte a vídeo indisponível; usando o dispositivo comum");
+                device = None;
+                context = None;
+                create(D3D11_CREATE_DEVICE_BGRA_SUPPORT, &mut device, &mut context)?;
+            }
 
             let device = device.ok_or_else(|| Error::new(E_FAIL, "Falha ao criar D3D11Device"))?;
             let context =
                 context.ok_or_else(|| Error::new(E_FAIL, "Falha ao criar D3D11DeviceContext"))?;
+
+            // O decodificador do Media Foundation usa este dispositivo em threads próprias: sem a proteção, o contexto
+            // imediato (que o motor usa na thread principal) seria acessado ao mesmo tempo e corromperia o estado.
+            if let Ok(mt) = device.cast::<ID3D11Multithread>() {
+                let _ = mt.SetMultithreadProtected(true);
+            }
 
             let dxgi_device: IDXGIDevice = device.cast()?;
             let adapter = dxgi_device.GetAdapter()?;

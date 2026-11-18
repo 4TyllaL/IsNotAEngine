@@ -59,8 +59,8 @@ As dependencias sao obrigatorias; IDs independentes podem ser escolhidos separad
 | W02 | P1 | W01 | concluido | Ver registro W02 abaixo |
 | W03 | P1 | W02 | concluido | Ver registro W03 abaixo (sem teste manual multi-tela) |
 | B01 | P1 | - | primeira rodada feita (matriz reduzida) | Ver docs/performance.md e registro B01-rodada1 |
-| V01 | P2 | B01 | pendente | Investigacao do caminho de video |
-| V02 | P2 | V01 | pendente | Implementacao do backend validado |
+| V01 | P2 | B01 | concluido | Medido em docs/performance.md (video): o caminho antigo decodificava em software na CPU, nao so copiava |
+| V02 | P2 | V01 | concluido | Decodificacao DXVA + copia GPU para GPU com reserva por CPU; testes de corretude e medida em docs/performance.md |
 | D01 | P2 | Q01, Q02 | concluido | Ver registro D01 (workflow nao executado em runner) |
 | D02 | P2 | D01 | concluido (preparacao) | Assinatura real depende de credencial (registro D02) |
 | D03 | P2 | D01, D02 | concluido (projeto) | Documento; implementacao dividida em U-D03a..f |
