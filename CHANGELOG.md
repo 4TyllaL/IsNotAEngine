@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Segurança: guarda de custo de shader. Antes de aplicar um shader de fora do catálogo (e no hot-reload, nas prévias, no Lab e nas ferramentas da IA), o app mede o custo na GPU e recusa o que levaria mais de 1 s por quadro numa tela 4K, que faria o driver reiniciar; o wallpaper anterior continua e o erro diz o custo. Shaders lentos (acima de 33 ms em 1080p) são aplicados com um aviso. Veja F10 em `docs/SECURITY-REVIEW.md`.
 - Regras por aplicativo: uma lista de executáveis que pausa o wallpaper em todas as telas enquanto algum deles estiver em primeiro plano (útil para jogos em janela sem borda). Escolha entre os aplicativos abertos ou digite o nome, em Ajustes; sem custo quando desligada. Veja `docs/performance.md`.
 - Desempenho: wallpapers de vídeo agora são decodificados e convertidos na GPU (antes, em software na CPU). Nos vídeos de teste, a CPU por quadro caiu de ~30 ms para ~0,5 ms em 1080p e de ~118 ms para ~0,8 ms em 4K (cerca de 90% e 350% de um núcleo a 30 fps, antes; 1 a 3%, depois). Vídeos que a GPU não decodifica seguem pelo caminho antigo. Medida e ressalvas em `docs/performance.md`.
 - Idiomas: títulos, descrições, categorias e parâmetros dos wallpapers embutidos e dos modelos do Lab, as mensagens da IA e do HTTP e o rótulo do seletor de arquivos agora aceitam tradução; o assistente de IA escreve no idioma da interface; datas seguem o idioma. Catálogo com 630 chaves.

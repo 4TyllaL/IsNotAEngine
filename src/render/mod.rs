@@ -1,6 +1,7 @@
 //! Módulo de Renderização: contexto D3D11, swapchains e shaders.
 
 pub mod bloom;
+pub mod cost;
 pub mod gpu;
 pub mod offscreen;
 pub mod params;

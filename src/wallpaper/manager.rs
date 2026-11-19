@@ -99,6 +99,7 @@ impl WallpaperManager {
     /// Se `spec` não carregar, o wallpaper que já estava no monitor **continua** (e a função devolve
     /// `Err`); só quando o monitor ainda não tem nenhum entra o shader de fallback.
     pub fn set_monitor_wallpaper(&mut self, device: &ID3D11Device, monitor_id: usize, spec: &str) -> Result<()> {
+        let _ = crate::render::cost::take_refusal(); // sem sobra de uma recusa anterior
         let Some(mut wallpaper) = self.build(device, monitor_id, spec) else {
             warn!(monitor = monitor_id, spec = %spec, "Wallpaper não pôde ser carregado");
             // A WebView anterior é liberada antes de criar a nova; se a criação falhou, o monitor pode
@@ -113,7 +114,9 @@ impl WallpaperManager {
                 }
                 self.monitors.insert(monitor_id, wp);
             }
-            return Err(windows::core::Error::new(windows::Win32::Foundation::E_FAIL, crate::i18n::tf("rs.err_load", &[("spec", spec)])));
+            // Shader pesado demais: o motivo (com os números) vale mais que o "não consegui carregar" genérico.
+            let message = crate::render::cost::take_refusal().unwrap_or_else(|| crate::i18n::tf("rs.err_load", &[("spec", spec)]));
+            return Err(windows::core::Error::new(windows::Win32::Foundation::E_FAIL, message));
         };
         self.specs.insert(monitor_id, spec.to_string());
         if let Some(o) = self.param_overrides.get(spec) {
@@ -126,6 +129,11 @@ impl WallpaperManager {
         info!(monitor = monitor_id, wallpaper = %wallpaper.name(), spec = %spec, "Wallpaper aplicado");
         self.monitors.insert(monitor_id, wallpaper);
         Ok(())
+    }
+
+    /// Custo previsto por quadro (ms, em 1080p) do wallpaper deste monitor, se for um shader de fora do catálogo.
+    pub fn cost_ms(&self, monitor_id: usize) -> Option<f64> {
+        self.monitors.get(&monitor_id).and_then(|w| w.cost_ms())
     }
 
     fn build(&mut self, device: &ID3D11Device, monitor_id: usize, spec: &str) -> Option<Box<dyn Wallpaper>> {

@@ -2,7 +2,7 @@
 
 use std::path::PathBuf;
 use std::time::SystemTime;
-use tracing::{error, info};
+use tracing::{error, info, warn};
 use windows::{
     Win32::Foundation::E_FAIL, Win32::Graphics::Direct3D::*, Win32::Graphics::Direct3D11::*,
     core::*,
@@ -25,6 +25,8 @@ pub struct ShaderWallpaper {
     specs: Vec<crate::render::params::ParamSpec>,
     overrides: Vec<(String, f32)>,
     tint_ref: [f32; 2],
+    /// Custo previsto por quadro em 1080p (ms), medido na GPU ao carregar. `None` nos do catálogo (não são medidos).
+    cost_ms: Option<f64>,
 }
 
 impl ShaderWallpaper {
@@ -40,6 +42,9 @@ impl ShaderWallpaper {
             .map_err(|e| Error::new(E_FAIL, format!("Falha ao ler {}: {}", path.display(), e)))?;
 
         let pipeline = ShaderPipeline::compile(device, &super::catalog::with_common(&code), &name)?;
+        // Shader de fora (importado, Shadertoy, da IA, do Lab): mede o custo antes de aceitar. O que levaria segundos por
+        // quadro faria o driver reiniciar; aqui vira um erro e o wallpaper anterior continua.
+        let cost_ms = crate::render::cost::guard(device, &pipeline, &crate::render::params::parse(&code).0, &name)?;
         let last_modified = std::fs::metadata(&path).and_then(|m| m.modified()).ok();
 
         info!(name = %name, path = %path.display(), "Wallpaper de shader carregado");
@@ -55,6 +60,7 @@ impl ShaderWallpaper {
             specs: crate::render::params::parse(&code).0,
             overrides: Vec::new(),
             tint_ref: crate::render::params::retint_ref(&code),
+            cost_ms,
         })
     }
 
@@ -72,6 +78,7 @@ impl ShaderWallpaper {
             specs: crate::render::params::parse(code).0,
             overrides: Vec::new(),
             tint_ref: crate::render::params::retint_ref(code),
+            cost_ms: None,
         })
     }
 }
@@ -90,6 +97,10 @@ fn create_bloom(device: &ID3D11Device) -> Option<Bloom> {
 impl Wallpaper for ShaderWallpaper {
     fn name(&self) -> &str {
         &self.name
+    }
+
+    fn cost_ms(&self) -> Option<f64> {
+        self.cost_ms
     }
 
     fn set_params(&mut self, overrides: &[(String, f32)]) {
@@ -178,6 +189,16 @@ impl Wallpaper for ShaderWallpaper {
 
         match ShaderPipeline::compile(device, &super::catalog::with_common(&code), &self.name) {
             Ok(new_pipeline) => {
+                // Quem edita o arquivo com o wallpaper no ar também não pode derrubar o driver com um laço enorme.
+                match crate::render::cost::guard(device, &new_pipeline, &crate::render::params::parse(&code).0, &self.name) {
+                    Ok(cost) => self.cost_ms = cost,
+                    Err(e) => {
+                        warn!(wallpaper = %self.name, error = %e.message(), "Versão nova do shader é pesada demais; mantendo a anterior");
+                        // Marca como visto para não repetir a medição a cada segundo enquanto o arquivo não mudar.
+                        self.last_modified = Some(current_modified);
+                        return Ok(false);
+                    }
+                }
                 self.pipeline = new_pipeline;
                 self.bloom_settings = BloomSettings::from_source(&code);
                 self.specs = crate::render::params::parse(&code).0;

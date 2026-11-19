@@ -29,6 +29,8 @@ pub struct OffscreenRenderer {
     pipelines: HashMap<String, Loaded>,
     bloom: Option<Bloom>,
     timer: Option<GpuTimer>,
+    /// Resultado do guarda de custo por chave: `Some(mensagem)` = recusado por ser pesado demais. Refeito quando o pipeline muda.
+    guarded: HashMap<String, Option<String>>,
 }
 
 struct Loaded {
@@ -40,14 +42,30 @@ struct Loaded {
 }
 
 /// Par de timestamps + disjoint para medir o tempo de GPU de um frame.
-struct GpuTimer {
+pub(super) struct GpuTimer {
     disjoint: ID3D11Query,
     begin: ID3D11Query,
     end: ID3D11Query,
 }
 
 impl GpuTimer {
-    fn new(device: &ID3D11Device) -> Result<Self> {
+    /// Abre a janela de medição (chame antes do desenho).
+    pub(super) fn begin(&self, context: &ID3D11DeviceContext) {
+        unsafe {
+            context.Begin(&self.disjoint);
+            context.End(&self.begin);
+        }
+    }
+
+    /// Fecha a janela de medição (chame depois do desenho; o resultado sai de `read_ms`).
+    pub(super) fn finish(&self, context: &ID3D11DeviceContext) {
+        unsafe {
+            context.End(&self.end);
+            context.End(&self.disjoint);
+        }
+    }
+
+    pub(super) fn new(device: &ID3D11Device) -> Result<Self> {
         let q = |kind| -> Result<ID3D11Query> {
             let mut out = None;
             unsafe { device.CreateQuery(&D3D11_QUERY_DESC { Query: kind, MiscFlags: 0 }, Some(&mut out))? };
@@ -57,7 +75,7 @@ impl GpuTimer {
     }
 
     /// Lê o resultado (bloqueia até a GPU terminar). `None` se o clock foi disjunto.
-    fn read_ms(&self, context: &ID3D11DeviceContext) -> Option<f64> {
+    pub(super) fn read_ms(&self, context: &ID3D11DeviceContext) -> Option<f64> {
         fn get<T: Default>(context: &ID3D11DeviceContext, q: &ID3D11Query) -> Option<T> {
             let mut v = T::default();
             let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
@@ -111,6 +129,7 @@ impl OffscreenRenderer {
                 pipelines: HashMap::new(),
                 bloom: None,
                 timer: None,
+                guarded: HashMap::new(),
             })
         }
     }
@@ -168,12 +187,14 @@ impl OffscreenRenderer {
         let params = super::params::defaults(&specs);
         let bloom = BloomSettings::from_source(code);
         let tint_ref = super::params::retint_ref(code);
+        self.guarded.remove(key);
         self.pipelines.insert(key.to_string(), Loaded { pipeline, bloom, params, specs, tint_ref });
     }
 
     /// Descarta um pipeline registrado (a próxima `render` com a chave recompila).
     pub fn forget(&mut self, key: &str) {
         self.pipelines.remove(key);
+        self.guarded.remove(key);
     }
 
     /// Compila (com cache por chave) e renderiza um frame, devolvendo pixels RGBA8.
@@ -204,6 +225,18 @@ impl OffscreenRenderer {
 
     fn draw(&mut self, key: &str, mut constants: ShaderConstants, timed: bool) -> Result<(Vec<u8>, Option<f64>)> {
         let (w, h) = (constants.resolution[0] as u32, constants.resolution[1] as u32);
+        // Guarda de custo: o primeiro desenho de cada shader é precedido da medição em resoluções minúsculas; um shader que
+        // levaria segundos por quadro numa tela grande é recusado (aqui, e não na GPU, onde faria o driver reiniciar).
+        if !self.guarded.contains_key(key) {
+            let refused = self.pipelines.get(key).and_then(|l| match super::cost::guard(&self.device, &l.pipeline, &l.specs, key) {
+                Err(e) if e.code() == super::cost::TOO_HEAVY => Some(e.message()),
+                _ => None,
+            });
+            self.guarded.insert(key.to_string(), refused);
+        }
+        if let Some(Some(message)) = self.guarded.get(key) {
+            return Err(Error::new(super::cost::TOO_HEAVY, message.clone()));
+        }
         self.target(w, h)?;
         if let Some(l) = self.pipelines.get(key) {
             constants.tint_ref = l.tint_ref;

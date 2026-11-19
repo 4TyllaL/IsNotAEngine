@@ -2611,8 +2611,11 @@ window.updateMonitorsList = list => {
 };
 /* O motor confirma ou recusa cada troca; só então o Studio anuncia o resultado. */
 const titleOf = path => { const e = catalog.find(x => x.path === path || x.id === path); return e ? e.title : stem(path); };
-window.onApplied = (monitor, path) => {
-  toast(monitor === null ? tr('toast.applied_all', { title: titleOf(path) }) : tr('toast.applied_monitor', { title: titleOf(path), n: monitor + 1 }));
+window.onApplied = (monitor, path, costMs) => {
+  let msg = monitor === null ? tr('toast.applied_all', { title: titleOf(path) }) : tr('toast.applied_monitor', { title: titleOf(path), n: monitor + 1 });
+  // O motor mediu o custo do shader na GPU: acima do que cabe em 30 fps (em 1080p), avisa que ele é pesado.
+  if (typeof costMs === 'number' && costMs > 1000 / 30) msg += ' ' + tr('toast.shader_slow', { ms: Math.round(costMs) });
+  toast(msg);
 };
 window.onApplyError = ({ monitors: failed, path, message, current }) => {
   // Desfaz a seleção otimista: o que continua no ar é o que o motor diz estar em `current`.

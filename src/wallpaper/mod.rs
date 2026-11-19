@@ -42,6 +42,11 @@ pub trait Wallpaper: Send {
     /// Valores de parâmetros `// param:` (por nome) escolhidos pelo usuário; no-op fora de shaders.
     fn set_params(&mut self, _overrides: &[(String, f32)]) {}
 
+    /// Custo previsto por quadro em 1080p (ms), medido na GPU ao carregar; só shaders de fora do catálogo têm.
+    fn cost_ms(&self) -> Option<f64> {
+        None
+    }
+
     /// Se o wallpaper obedece ao fade de transição (shaders que terminam em `finish()`).
     fn supports_fade(&self) -> bool {
         false

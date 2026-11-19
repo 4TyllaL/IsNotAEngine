@@ -39,8 +39,14 @@ Alfa é ignorado (PNGs do Lab saem opacos, marcados como sRGB).
 ## Restrições e segurança
 - Fonte ≤ 256 KiB; resolução ≤ 8K; ≤ 1200 frames por execução; compilação com timeout de 30 s (o Lab sai com código 3).
 - Orçamento de referência: ver `gpu_ms` no `report.json`; mire ≤ 4 ms a 1080p em GPU de entrada.
-- **Limite honesto:** não há como abortar um draw longo. Um shader com loop excessivo pode causar TDR do Windows
-  (reset do driver). Sempre rode fontes não confiáveis só no Lab, nunca direto no desktop.
+- **Guarda de custo:** antes de um shader de fora do catálogo ir para a tela (aplicar, hot-reload, prévia, Lab), o app o
+  desenha em resoluções minúsculas, mede o tempo na GPU e projeta o custo por quadro. Passou de **1000 ms por quadro numa tela 4K**
+  (cerca de 120 ms por megapixel), ele **não é aplicado** e o erro diz o custo previsto; acima de 33 ms em 1080p o app avisa que
+  não sustenta 30 fps. Os parâmetros são medidos nos padrões e todos no máximo. Os shaders embutidos custam de 0,1 a 4 ms em 1080p;
+  mantenha laços pequenos e limitados (no máximo ~64 iterações por pixel).
+- **Limite honesto:** a medição é uma estimativa (pixel a pixel, linear). Um shader que só fica pesado em certos momentos
+  (depende de `iTime`, do mouse, do áudio) pode passar e, mesmo assim, travar depois. Não há como abortar um draw longo
+  na GPU: continua valendo rodar fontes não confiáveis só no Lab.
 - Falha de compilação nunca derruba o motor: o hot-reload mantém a versão anterior.
 
 ## Lab

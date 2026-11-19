@@ -1879,7 +1879,14 @@ impl Engine {
         if let Some(studio) = &self.studio {
             let mon = monitor.map_or("null".to_string(), |m| m.to_string());
             let path = serde_json::to_string(path).unwrap_or_default();
-            studio.eval_script(&format!("window.onApplied && window.onApplied({mon}, {path});"));
+            // Custo previsto por quadro em 1080p (ms) do shader aplicado, para o Studio avisar quando for lento.
+            let ids: Vec<usize> = match monitor {
+                Some(m) => vec![m],
+                None => self.viewports.iter().map(|v| v.monitor.id).collect(),
+            };
+            let cost = ids.iter().filter_map(|id| self.wallpapers.cost_ms(*id)).fold(None, |worst: Option<f64>, c| Some(worst.map_or(c, |w| w.max(c))));
+            let cost = cost.map_or("null".to_string(), |c| format!("{c:.1}"));
+            studio.eval_script(&format!("window.onApplied && window.onApplied({mon}, {path}, {cost});"));
         }
     }
 

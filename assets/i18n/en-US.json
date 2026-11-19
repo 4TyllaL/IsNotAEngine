@@ -384,6 +384,8 @@
   "ui.ai_cancelling": "Cancelling…",
   "ui.ai_usage_one": "{n} step · {read} tokens read · {written} written",
   "ui.ai_usage_many": "{n} steps · {read} tokens read · {written} written",
+  "rs.err_shader_heavy": "This shader is too heavy: it would take about {ms} ms per frame on a 4K screen, and above 1000 ms the GPU can hang and the driver reset. It was not applied.",
+  "toast.shader_slow": "Heads up: this shader is heavy (~{ms} ms per frame at 1080p) and may not reach 30 fps.",
   "dock.regras_por_app": "App rules",
   "dock.regras_por_app_d": "Pauses the wallpaper while one of these programs is in the foreground.",
   "dock.app_escolher": "Choose an open app…",

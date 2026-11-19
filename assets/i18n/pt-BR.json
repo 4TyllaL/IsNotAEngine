@@ -384,6 +384,8 @@
   "ui.ai_cancelling": "Cancelando…",
   "ui.ai_usage_one": "{n} passo · {read} tokens lidos · {written} escritos",
   "ui.ai_usage_many": "{n} passos · {read} tokens lidos · {written} escritos",
+  "rs.err_shader_heavy": "Este shader é pesado demais: levaria cerca de {ms} ms por quadro numa tela 4K, e acima de 1000 ms a GPU pode travar e o driver reiniciar. Não foi aplicado.",
+  "toast.shader_slow": "Atenção: este shader é pesado (~{ms} ms por quadro em 1080p) e pode não alcançar 30 fps.",
   "dock.regras_por_app": "Regras por aplicativo",
   "dock.regras_por_app_d": "Pausa o wallpaper enquanto um destes programas estiver em primeiro plano.",
   "dock.app_escolher": "Escolher um aplicativo aberto…",
