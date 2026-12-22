@@ -411,12 +411,32 @@ impl Default for EngineConfig {
     }
 }
 
+/// Resultado explícito da leitura de `config.toml`, impedindo que erros de I/O sejam
+/// confundidos com arquivo ausente e sobrescritos por padrões.
+#[derive(Debug)]
+pub enum LoadResult {
+    Loaded(Box<EngineConfig>),
+    Missing,
+    ReadError(std::io::Error),
+    ParseError {
+        error: toml::de::Error,
+        backup: std::io::Result<PathBuf>,
+    },
+}
+
+const MAX_INVALID_BACKUPS: usize = 5;
+static TMP_SAVE_SEQ: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
 impl EngineConfig {
     /// Carrega a configuração do disco (ou gera a padrão) e aplica argumentos de linha de comando.
     pub fn load_and_merge() -> Self {
-        let mut config = Self::load().unwrap_or_default();
-        config.apply_args(std::env::args().skip(1));
-        let _ = config.save();
+        let path = Self::config_path();
+        let (config, should_save) = Self::load_and_merge_from(&path, std::env::args().skip(1));
+        if should_save
+            && let Err(e) = config.save_to(&path)
+        {
+            warn!(path = %path.display(), error = %e, "Falha ao salvar configuração consolidada");
+        }
         info!(
             mode = ?config.present_mode,
             target_fps = config.target_fps,
@@ -425,6 +445,49 @@ impl EngineConfig {
             "Configuração consolidada carregada"
         );
         config
+    }
+
+    /// Versão testável de `load_and_merge`. Devolve `(config, deve_salvar)`.
+    /// Nunca autoriza sobrescrever um arquivo existente após falha de leitura ou falha de backup.
+    pub fn load_and_merge_from<I, S>(path: &Path, args: I) -> (Self, bool)
+    where
+        I: IntoIterator<Item = S>,
+        S: AsRef<str>,
+    {
+        let (mut config, should_save) = match Self::load_from(path) {
+            LoadResult::Loaded(cfg) => (*cfg, true),
+            LoadResult::Missing => (Self::default(), true),
+            LoadResult::ReadError(e) => {
+                tracing::error!(
+                    path = %path.display(),
+                    error = %e,
+                    "Não foi possível ler config.toml; arquivo original preservado e usando padrões apenas em memória"
+                );
+                (Self::default(), false)
+            }
+            LoadResult::ParseError { error, backup } => match backup {
+                Ok(backup_path) => {
+                    warn!(
+                        path = %path.display(),
+                        backup = %backup_path.display(),
+                        error = %error,
+                        "Erro ao decodificar config.toml; original preservado em backup e usando padrão"
+                    );
+                    (Self::default(), true)
+                }
+                Err(backup_err) => {
+                    tracing::error!(
+                        path = %path.display(),
+                        error = %error,
+                        backup_error = %backup_err,
+                        "Erro ao decodificar config.toml e falha ao criar backup; arquivo original preservado"
+                    );
+                    (Self::default(), false)
+                }
+            },
+        };
+        config.apply_args(args);
+        (config, should_save)
     }
 
     /// Atalho para carregar do disco e mesclar com argumentos CLI.
@@ -444,45 +507,61 @@ impl EngineConfig {
         }
     }
 
-    /// Lê a configuração de `config.toml`.
-    pub fn load() -> Option<Self> {
-        let path = Self::config_path();
-        if path.exists() {
-            match std::fs::read_to_string(&path) {
-                Ok(content) => match toml::from_str::<Self>(&content) {
-                    Ok(mut cfg) => {
-                        info!(path = %path.display(), "Configuração carregada do disco");
-                        // Lista editada à mão no config.toml: nomes normalizados antes de o motor comparar.
-                        cfg.app_rules = cfg.app_rules.sanitized();
-                        return Some(cfg);
-                    }
-                    Err(e) => {
-                        // O padrão será salvo por cima; guarda o original para recuperação manual.
-                        let backup = path.with_extension("toml.invalid");
-                        if !backup.exists() {
-                            let _ = std::fs::copy(&path, &backup);
-                        }
-                        warn!(path = %path.display(), backup = %backup.display(), error = %e, "Erro ao decodificar config.toml; usando padrão");
-                    }
-                },
-                Err(e) => {
-                    warn!(path = %path.display(), error = %e, "Erro ao ler config.toml; usando padrão");
-                }
+    /// Lê e classifica `config.toml` a partir de um caminho específico.
+    pub fn load_from(path: &Path) -> LoadResult {
+        let content = match std::fs::read_to_string(path) {
+            Ok(content) => content,
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => return LoadResult::Missing,
+            Err(e) => return LoadResult::ReadError(e),
+        };
+        match toml::from_str::<Self>(&content) {
+            Ok(mut cfg) => {
+                info!(path = %path.display(), "Configuração carregada do disco");
+                // Lista editada à mão no config.toml: nomes normalizados antes de o motor comparar.
+                cfg.app_rules = cfg.app_rules.sanitized();
+                LoadResult::Loaded(Box::new(cfg))
+            }
+            Err(error) => {
+                let backup = backup_invalid_config(path);
+                LoadResult::ParseError { error, backup }
             }
         }
-        None
     }
 
-    /// Salva a configuração atual em `config.toml` (grava num temporário e renomeia, para uma
-    /// queda no meio não deixar o arquivo pela metade).
+    /// Salva a configuração atual em `config.toml`.
     pub fn save(&self) -> std::io::Result<()> {
-        let path = Self::config_path();
+        self.save_to(&Self::config_path())
+    }
+
+    /// Salva em `path` com temporário único, `sync_all()` e substituição atômica.
+    /// Em falha, remove o temporário e preserva o arquivo anterior.
+    pub fn save_to(&self, path: &Path) -> std::io::Result<()> {
+        use std::io::Write;
+        if let Some(parent) = path.parent()
+            && !parent.as_os_str().is_empty()
+        {
+            std::fs::create_dir_all(parent)?;
+        }
         let mut snapshot = self.clone();
         snapshot.sync_monitor_keys();
-        if let Ok(content) = toml::to_string_pretty(&snapshot) {
-            let tmp = path.with_extension("toml.tmp");
-            std::fs::write(&tmp, content)?;
-            std::fs::rename(&tmp, &path)?;
+        let content = toml::to_string_pretty(&snapshot)
+            .map_err(|e| std::io::Error::new(std::io::ErrorKind::InvalidData, e))?;
+
+        let tmp = unique_temp_path(path)?;
+        let write_res = (|| -> std::io::Result<()> {
+            let mut file = std::fs::OpenOptions::new()
+                .write(true)
+                .create_new(true)
+                .open(&tmp)?;
+            file.write_all(content.as_bytes())?;
+            file.sync_all()?;
+            drop(file);
+            std::fs::rename(&tmp, path)
+        })();
+
+        if let Err(e) = write_res {
+            let _ = std::fs::remove_file(&tmp);
+            return Err(e);
         }
         Ok(())
     }
@@ -603,6 +682,100 @@ impl EngineConfig {
         let mut config = Self::default();
         config.apply_args(args);
         config
+    }
+}
+
+fn unique_temp_path(path: &Path) -> std::io::Result<PathBuf> {
+    let parent = path.parent().filter(|p| !p.as_os_str().is_empty()).unwrap_or(Path::new("."));
+    let file_name = path
+        .file_name()
+        .and_then(|n| n.to_str())
+        .ok_or_else(|| std::io::Error::new(std::io::ErrorKind::InvalidInput, "caminho de configuração inválido"))?;
+    let pid = std::process::id();
+    for _ in 0..64 {
+        let seq = TMP_SAVE_SEQ.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        let candidate = parent.join(format!("{file_name}.tmp.{pid}.{seq}"));
+        if !candidate.exists() {
+            return Ok(candidate);
+        }
+    }
+    Err(std::io::Error::new(std::io::ErrorKind::AlreadyExists, "não foi possível gerar arquivo temporário único"))
+}
+
+fn is_invalid_backup_name(base_name: &str, name: &str) -> bool {
+    let legacy = format!("{base_name}.invalid");
+    let prefix = format!("{base_name}.invalid-");
+    name == legacy || name.starts_with(&prefix)
+}
+
+fn backup_invalid_config(path: &Path) -> std::io::Result<PathBuf> {
+    use std::io::Write;
+    let parent = path.parent().filter(|p| !p.as_os_str().is_empty()).unwrap_or(Path::new("."));
+    let base_name = path
+        .file_name()
+        .and_then(|n| n.to_str())
+        .ok_or_else(|| std::io::Error::new(std::io::ErrorKind::InvalidInput, "caminho de configuração inválido"))?;
+    let bytes = std::fs::read(path)?;
+    let ts_ms = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |d| d.as_millis());
+
+    let mut chosen = None;
+    for n in 0u32..1000 {
+        let name = if n == 0 {
+            format!("{base_name}.invalid-{ts_ms}")
+        } else {
+            format!("{base_name}.invalid-{ts_ms}-{n}")
+        };
+        let candidate = parent.join(name);
+        match std::fs::OpenOptions::new().write(true).create_new(true).open(&candidate) {
+            Ok(mut file) => {
+                if let Err(e) = file.write_all(&bytes).and_then(|_| file.sync_all()) {
+                    drop(file);
+                    let _ = std::fs::remove_file(&candidate);
+                    return Err(e);
+                }
+                chosen = Some(candidate);
+                break;
+            }
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
+            Err(e) => return Err(e),
+        }
+    }
+
+    let backup_path = chosen.ok_or_else(|| {
+        std::io::Error::new(std::io::ErrorKind::AlreadyExists, "não foi possível criar backup único")
+    })?;
+    rotate_invalid_backups(parent, base_name, &backup_path, MAX_INVALID_BACKUPS);
+    Ok(backup_path)
+}
+
+fn rotate_invalid_backups(parent: &Path, base_name: &str, keep: &Path, max_keep: usize) {
+    let Ok(entries) = std::fs::read_dir(parent) else { return };
+    let mut backups: Vec<(std::time::SystemTime, String, PathBuf)> = entries
+        .flatten()
+        .filter_map(|e| {
+            let p = e.path();
+            if p == keep || !p.is_file() {
+                return None;
+            }
+            let name = e.file_name().to_string_lossy().into_owned();
+            if !is_invalid_backup_name(base_name, &name) {
+                return None;
+            }
+            let mtime = e.metadata().and_then(|m| m.modified()).unwrap_or(std::time::UNIX_EPOCH);
+            Some((mtime, name, p))
+        })
+        .collect();
+
+    let allowed_others = max_keep.saturating_sub(1);
+    if backups.len() <= allowed_others {
+        return;
+    }
+    backups.sort_by(|a, b| a.0.cmp(&b.0).then_with(|| a.1.cmp(&b.1)));
+    let remove_count = backups.len() - allowed_others;
+    for (_, _, old_path) in backups.into_iter().take(remove_count) {
+        let _ = std::fs::remove_file(old_path);
     }
 }
 
@@ -889,5 +1062,104 @@ open_studio = true
         assert_eq!(back.schedule, c.schedule);
         assert_eq!(back.screensaver, c.screensaver);
         assert_eq!(back.playlist.monitor_items, c.playlist.monitor_items);
+    }
+
+    fn temp_cfg_dir(name: &str) -> PathBuf {
+        let nanos = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map_or(0, |d| d.as_nanos());
+        let dir = std::env::temp_dir().join(format!("inae_cfg_{name}_{}_{nanos}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        dir
+    }
+
+    #[test]
+    fn load_from_distinguishes_missing_valid_read_error_and_parse_error() {
+        let dir = temp_cfg_dir("states");
+        let missing = dir.join("missing.toml");
+        assert!(matches!(EngineConfig::load_from(&missing), LoadResult::Missing));
+        let (cfg, should_save) = EngineConfig::load_and_merge_from(&missing, Vec::<String>::new());
+        assert_eq!(cfg.target_fps, 30);
+        assert!(should_save);
+
+        let valid = dir.join("valid.toml");
+        let custom = EngineConfig { target_fps: 60, ..Default::default() };
+        custom.save_to(&valid).unwrap();
+        match EngineConfig::load_from(&valid) {
+            LoadResult::Loaded(loaded) => assert_eq!(loaded.target_fps, 60),
+            other => panic!("esperava Loaded, recebeu {other:?}"),
+        }
+
+        let unreadable = dir.join("unreadable_as_dir.toml");
+        std::fs::create_dir_all(&unreadable).unwrap();
+        assert!(matches!(EngineConfig::load_from(&unreadable), LoadResult::ReadError(_)));
+        let (_, should_save) = EngineConfig::load_and_merge_from(&unreadable, Vec::<String>::new());
+        assert!(!should_save, "erro de leitura nunca pode sobrescrever o caminho existente");
+
+        let invalid = dir.join("config.toml");
+        std::fs::write(&invalid, "isto = [nao e toml valido").unwrap();
+        match EngineConfig::load_from(&invalid) {
+            LoadResult::ParseError { backup: Ok(bp), .. } => {
+                assert!(bp.exists());
+                assert_eq!(std::fs::read_to_string(&bp).unwrap(), "isto = [nao e toml valido");
+            }
+            other => panic!("esperava ParseError com backup Ok, recebeu {other:?}"),
+        }
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn invalid_backups_never_overwrite_legacy_and_rotate_bounded() {
+        let dir = temp_cfg_dir("rotate");
+        let cfg = dir.join("config.toml");
+        let legacy = dir.join("config.toml.invalid");
+        std::fs::write(&legacy, "legacy-backup").unwrap();
+
+        let mut created = Vec::new();
+        for i in 0..8 {
+            let body = format!("corrompido = [{i}");
+            std::fs::write(&cfg, &body).unwrap();
+            match EngineConfig::load_from(&cfg) {
+                LoadResult::ParseError { backup: Ok(bp), .. } => {
+                    assert_ne!(bp, legacy, "backup legado nunca deve ser sobrescrito");
+                    assert_eq!(std::fs::read_to_string(&bp).unwrap(), body);
+                    created.push(bp);
+                }
+                other => panic!("esperava ParseError com backup Ok na rodada {i}, recebeu {other:?}"),
+            }
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
+
+        let remaining: Vec<_> = std::fs::read_dir(&dir)
+            .unwrap()
+            .flatten()
+            .filter(|e| is_invalid_backup_name("config.toml", &e.file_name().to_string_lossy()))
+            .collect();
+        assert!(remaining.len() <= MAX_INVALID_BACKUPS, "esperava no máximo {MAX_INVALID_BACKUPS}, sobrou {}", remaining.len());
+        let latest = created.last().unwrap();
+        assert!(latest.exists(), "backup mais recente deve ser preservado");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn parse_error_with_failed_backup_does_not_authorize_overwrite() {
+        let dir = temp_cfg_dir("bakfail");
+        let cfg_path = dir.join("config.toml");
+        let good = EngineConfig { target_fps: 75, ..Default::default() };
+        good.save_to(&cfg_path).unwrap();
+        let before = std::fs::read_to_string(&cfg_path).unwrap();
+
+        let dir_target = dir.join("not_a_file.toml");
+        std::fs::create_dir_all(&dir_target).unwrap();
+        assert!(good.save_to(&dir_target).is_err());
+        let leftovers: Vec<_> = std::fs::read_dir(&dir)
+            .unwrap()
+            .flatten()
+            .filter(|e| e.file_name().to_string_lossy().contains(".tmp."))
+            .collect();
+        assert!(leftovers.is_empty(), "arquivos temporários devem ser limpos após falha: {leftovers:?}");
+        assert_eq!(std::fs::read_to_string(&cfg_path).unwrap(), before);
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }
