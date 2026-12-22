@@ -701,7 +701,8 @@ fn handle_ipc_message(req: &str, cbs: &Arc<StudioCallbacks>, hwnd: HWND) {
                 }
                 "set_fps" => {
                     if let Some(val) = v.get("value").and_then(|val| val.as_u64()) {
-                        (cbs.on_fps_change)(val as u32);
+                        let clamped = EngineConfig::clamp_fps(val.min(u32::MAX as u64) as u32);
+                        (cbs.on_fps_change)(clamped);
                     }
                 }
                 "set_pause_covered" => {

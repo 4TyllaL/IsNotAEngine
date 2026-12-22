@@ -640,8 +640,8 @@ impl Engine {
                 TIMER_ALL_ACCESS.0,
             )?;
 
-            let mut current_fps = self.config.target_fps;
-            let mut frame_duration_100ns = -(10_000_000i64 / current_fps as i64);
+            let mut current_fps = crate::config::EngineConfig::clamp_fps(self.config.target_fps);
+            let mut frame_duration_100ns = crate::config::EngineConfig::frame_duration_100ns(current_fps);
             SetWaitableTimer(timer, &frame_duration_100ns, 0, None, None, false)?;
 
             let mut msg = MSG::default();
@@ -661,9 +661,10 @@ impl Engine {
 
                 if wait == WAIT_OBJECT_0 {
                     // Timer disparou: hora do próximo frame
-                    if self.config.target_fps != current_fps {
-                        current_fps = self.config.target_fps;
-                        frame_duration_100ns = -(10_000_000i64 / current_fps as i64);
+                    let next_fps = crate::config::EngineConfig::clamp_fps(self.config.target_fps);
+                    if next_fps != current_fps {
+                        current_fps = next_fps;
+                        frame_duration_100ns = crate::config::EngineConfig::frame_duration_100ns(current_fps);
                     }
                     // Modo desempenho: acorda só uma vez por segundo.
                     let period = if self.perf_active { -10_000_000i64 } else { frame_duration_100ns };
@@ -788,6 +789,7 @@ impl Engine {
                     wallpaper_changed = true;
                 }
                 EngineCommand::SetFps(fps) => {
+                    let fps = crate::config::EngineConfig::clamp_fps(fps);
                     info!(fps = fps, "Taxa de quadros (FPS) alterada via Studio");
                     self.config.target_fps = fps;
                     let _ = self.config.save();

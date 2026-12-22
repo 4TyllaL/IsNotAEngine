@@ -428,6 +428,27 @@ const MAX_INVALID_BACKUPS: usize = 5;
 static TMP_SAVE_SEQ: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
 
 impl EngineConfig {
+    /// Faixa válida de FPS do motor (evita divisão por zero no timer do loop e valores absurdos).
+    pub const MIN_FPS: u32 = 1;
+    pub const MAX_FPS: u32 = 240;
+
+    /// Limita um FPS à faixa válida do motor (`MIN_FPS..=MAX_FPS`).
+    pub fn clamp_fps(fps: u32) -> u32 {
+        fps.clamp(Self::MIN_FPS, Self::MAX_FPS)
+    }
+
+    /// Duração de um frame em intervalos de 100 ns (negativo = relativo em `SetWaitableTimer`).
+    /// Protegido contra divisão por zero mesmo se receber `0`.
+    pub fn frame_duration_100ns(fps: u32) -> i64 {
+        -(10_000_000i64 / i64::from(Self::clamp_fps(fps)))
+    }
+
+    /// Aplica normalização/validação centralizada após carregar do disco.
+    pub fn sanitize(&mut self) {
+        self.target_fps = Self::clamp_fps(self.target_fps);
+        self.app_rules = std::mem::take(&mut self.app_rules).sanitized();
+    }
+
     /// Carrega a configuração do disco (ou gera a padrão) e aplica argumentos de linha de comando.
     pub fn load_and_merge() -> Self {
         let path = Self::config_path();
@@ -487,6 +508,7 @@ impl EngineConfig {
             },
         };
         config.apply_args(args);
+        config.target_fps = Self::clamp_fps(config.target_fps);
         (config, should_save)
     }
 
@@ -517,8 +539,7 @@ impl EngineConfig {
         match toml::from_str::<Self>(&content) {
             Ok(mut cfg) => {
                 info!(path = %path.display(), "Configuração carregada do disco");
-                // Lista editada à mão no config.toml: nomes normalizados antes de o motor comparar.
-                cfg.app_rules = cfg.app_rules.sanitized();
+                cfg.sanitize();
                 LoadResult::Loaded(Box::new(cfg))
             }
             Err(error) => {
@@ -543,6 +564,7 @@ impl EngineConfig {
             std::fs::create_dir_all(parent)?;
         }
         let mut snapshot = self.clone();
+        snapshot.target_fps = Self::clamp_fps(snapshot.target_fps);
         snapshot.sync_monitor_keys();
         let content = toml::to_string_pretty(&snapshot)
             .map_err(|e| std::io::Error::new(std::io::ErrorKind::InvalidData, e))?;
@@ -654,7 +676,7 @@ impl EngineConfig {
                 Some(("--mode", "dcomp")) => self.present_mode = PresentMode::Composition,
                 Some(("--fps", n)) => {
                     if let Ok(fps) = n.parse::<u32>() {
-                        self.target_fps = fps.clamp(1, 240);
+                        self.target_fps = Self::clamp_fps(fps);
                     }
                 }
                 Some(("--pause-covered", val)) => {
@@ -1160,6 +1182,39 @@ open_studio = true
             .collect();
         assert!(leftovers.is_empty(), "arquivos temporários devem ser limpos após falha: {leftovers:?}");
         assert_eq!(std::fs::read_to_string(&cfg_path).unwrap(), before);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn target_fps_validation_prevents_division_by_zero_everywhere() {
+        assert_eq!(EngineConfig::clamp_fps(0), EngineConfig::MIN_FPS);
+        assert_eq!(EngineConfig::clamp_fps(1), 1);
+        assert_eq!(EngineConfig::clamp_fps(60), 60);
+        assert_eq!(EngineConfig::clamp_fps(240), EngineConfig::MAX_FPS);
+        assert_eq!(EngineConfig::clamp_fps(9999), EngineConfig::MAX_FPS);
+
+        assert!(EngineConfig::frame_duration_100ns(0) < 0);
+        assert_eq!(EngineConfig::frame_duration_100ns(0), EngineConfig::frame_duration_100ns(EngineConfig::MIN_FPS));
+        assert_eq!(EngineConfig::frame_duration_100ns(60), -(10_000_000i64 / 60));
+
+        let cli_zero = EngineConfig::from_iter(["--fps=0"]);
+        assert_eq!(cli_zero.target_fps, EngineConfig::MIN_FPS);
+        let cli_neg = EngineConfig::from_iter(["--fps=-15"]);
+        assert_eq!(cli_neg.target_fps, 30);
+        let cli_high = EngineConfig::from_iter(["--fps=9999"]);
+        assert_eq!(cli_high.target_fps, EngineConfig::MAX_FPS);
+
+        let dir = temp_cfg_dir("fps");
+        let path = dir.join("config.toml");
+        std::fs::write(
+            &path,
+            "present_mode = \"composition\"\ntarget_fps = 0\npause_when_covered = true\npause_on_battery = false\nopen_studio = true\n",
+        )
+        .unwrap();
+        match EngineConfig::load_from(&path) {
+            LoadResult::Loaded(cfg) => assert_eq!(cfg.target_fps, EngineConfig::MIN_FPS),
+            other => panic!("esperava Loaded sanitizado, recebeu {other:?}"),
+        }
         let _ = std::fs::remove_dir_all(&dir);
     }
 }
