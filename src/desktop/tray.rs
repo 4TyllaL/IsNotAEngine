@@ -46,6 +46,11 @@ pub fn menu_wallpaper(cmd: usize) -> Option<String> {
 
 /// Nome de exibição de um wallpaper: título do catálogo ou nome do arquivo.
 pub fn wallpaper_title(path_or_id: &str) -> String {
+    if let Some(id) = path_or_id.strip_prefix(content_hub::PREFIX) {
+        return crate::content_runtime::store().ok().and_then(|store| store.title(id))
+            .map(|titles| if crate::i18n::active_locale() == "pt-BR" { titles.pt } else { titles.en })
+            .unwrap_or_else(|| id.to_owned());
+    }
     if path_or_id.starts_with(crate::wallpaper::factory::PREFIX) {
         return crate::wallpaper::factory::title(path_or_id).unwrap_or_else(|| path_or_id.trim_start_matches(crate::wallpaper::factory::PREFIX).to_string());
     }
@@ -88,6 +93,27 @@ impl SystemTray {
         Ok(tray)
     }
 
+    pub fn refresh_content_tip(&self) {
+        let count = crate::content_runtime::store().map_or(0, content_hub::store::Store::notice_count);
+        let default_tip = "IsNotAEngine — Animated Wallpaper Engine";
+        let message = if count == 0 { default_tip.to_owned() } else {
+            crate::i18n::tf("hub.tray_news", &[("count", &count.to_string())])
+        };
+        let mut tip = [0u16; 128];
+        for (slot, value) in tip.iter_mut().take(127).zip(message.encode_utf16()) {
+            *slot = value;
+        }
+        let data = NOTIFYICONDATAW {
+            cbSize: std::mem::size_of::<NOTIFYICONDATAW>() as u32,
+            hWnd: self.hwnd,
+            uID: self.uid,
+            uFlags: NIF_TIP,
+            szTip: tip,
+            ..Default::default()
+        };
+        unsafe { let _ = Shell_NotifyIconW(NIM_MODIFY, &data); }
+    }
+
     /// Registra o ícone na bandeja. Também serve para recriá-lo: o Explorer perde todos os ícones quando
     /// reinicia (`TaskbarCreated`) e o app precisa pedir de novo.
     pub fn add(&self) {
@@ -109,6 +135,7 @@ impl SystemTray {
             let _ = Shell_NotifyIconW(NIM_DELETE, &nid);
             if Shell_NotifyIconW(NIM_ADD, &nid).as_bool() {
                 info!("Ícone na bandeja do sistema registrado");
+                self.refresh_content_tip();
             } else {
                 warn!("O Windows recusou registrar o ícone na bandeja");
             }

@@ -28,6 +28,8 @@ static MAIN_THREAD: AtomicU32 = AtomicU32::new(0);
 #[derive(Debug)]
 pub enum EngineCommand {
     SetWallpaper(usize, String),
+    HubChanged(crate::content_runtime::Event),
+    HubRemove(String),
     SyncAllWallpapers(String),
     SetFps(u32),
     SetPauseCovered(bool),
@@ -229,7 +231,17 @@ impl Engine {
         let monitors = MonitorManager::enumerate_relative_to(layer.parent)?;
 
         let (cmd_tx, cmd_rx) = std::sync::mpsc::channel();
+        crate::content_runtime::init(cmd_tx.clone());
+        _tray.refresh_content_tip();
         let callbacks = StudioCallbacks {
+            on_content_event: Box::new({
+                let tx = cmd_tx.clone();
+                move |event| { let _ = tx.send(EngineCommand::HubChanged(event)); }
+            }),
+            on_content_remove: Box::new({
+                let tx = cmd_tx.clone();
+                move |id| { let _ = tx.send(EngineCommand::HubRemove(id)); }
+            }),
             on_wallpaper_change: Box::new({
                 let tx = cmd_tx.clone();
                 move |id, path| {
@@ -767,6 +779,8 @@ impl Engine {
         let mut wallpaper_changed = false;
         while let Ok(cmd) = self.cmd_rx.try_recv() {
             match cmd {
+                EngineCommand::HubChanged(event) => self.hub_changed(event),
+                EngineCommand::HubRemove(id) => self.remove_official(id),
                 EngineCommand::SetWallpaper(id, path) => {
                     info!(monitor = id, path = %path, "Atualizando papel de parede via Studio");
                     match self.wallpapers.set_monitor_wallpaper(&self.gpu.device, id, &path) {
@@ -1940,6 +1954,7 @@ impl Engine {
             studio.eval_script(&format!("window.onCatalog && window.onCatalog({});", crate::wallpaper::catalog::catalog_json()));
         }
         self.refresh_tray_info();
+        self._tray.refresh_content_tip();
     }
 
     fn notify_performance(&self) {
@@ -1981,6 +1996,34 @@ impl Engine {
     }
 
     /// Atualiza para o menu da bandeja o que está no ar: um nome só se todos os monitores usam o mesmo.
+    fn hub_changed(&self, event: crate::content_runtime::Event) {
+        if !event.thumbnail() {
+            self._tray.refresh_content_tip();
+        }
+        if let Some(studio) = &self.studio
+            && let Ok(payload) = serde_json::to_string(&event)
+        {
+            studio.eval_script(&format!("window.onContentHubEvent?.({payload});"));
+        }
+    }
+
+    fn remove_official(&self, id: String) {
+        use content_hub::Error;
+        let spec = format!("{}{id}", content_hub::PREFIX);
+        let config = &self.config;
+        let in_use = self.wallpapers.uses_spec(&spec)
+            || config.references_monitor_wallpaper(&spec)
+            || config.playlist.items.contains(&spec)
+            || config.playlist.monitor_items.values().any(|items| items.contains(&spec))
+            || config.schedule.slots.iter().any(|slot| slot.wallpaper == spec)
+            || config.screensaver.wallpaper == spec
+            || self.screensaver.is_some();
+        let result = if in_use { Err(Error::InUse) } else { crate::content_runtime::remove(id.clone()) };
+        if result.is_err() {
+            self.hub_changed(crate::content_runtime::Event::new("remove", Some(id), result));
+        }
+    }
+
     fn refresh_tray_info(&self) {
         let paths: Vec<&String> = self.viewports.iter().filter_map(|v| self.config.monitor_wallpapers.get(&v.monitor.id)).collect();
         let mut info = match paths.first() {
@@ -2336,6 +2379,9 @@ fn freeze_size(monitor_w: u32, monitor_h: u32) -> (u32, u32) {
 }
 
 fn wallpaper_spec_available(spec: &str) -> bool {
+    if spec.starts_with(content_hub::PREFIX) {
+        return crate::content_runtime::resolve(spec).is_some();
+    }
     std::path::Path::new(spec).exists()
         || crate::wallpaper::catalog::resolve(spec).is_some()
         || crate::wallpaper::factory::resolve(spec).is_some()
@@ -2383,6 +2429,9 @@ mod spec_tests {
     #[test]
     fn removed_ids_fall_back_to_the_default() {
         assert!(wallpaper_spec_available("matrix"));
+        assert!(!wallpaper_spec_available("official:matrix"));
+        assert!(!wallpaper_spec_available("official:unknown/matrix.html"));
+        assert!(crate::wallpaper::catalog::resolve("official:unknown/matrix.html").is_none());
         assert!(wallpaper_spec_available("coding"));
         // endereços da internet não são mais wallpapers (config antiga cai no padrão)
         assert!(!wallpaper_spec_available("https://exemplo.com/wallpaper"));

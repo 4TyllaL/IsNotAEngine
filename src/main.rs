@@ -9,6 +9,7 @@ mod audio;
 mod compiler_worker;
 mod config;
 mod console;
+mod content_runtime;
 mod control;
 mod desktop;
 mod engine;

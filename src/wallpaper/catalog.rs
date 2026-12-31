@@ -138,6 +138,9 @@ pub fn find(id: &str) -> Option<&'static Entry> {
 
 /// Resolve identificadores antigos/caminhos (`assets/wallpapers/x.hlsl`, `x.html`) para o id.
 pub fn resolve(path_or_id: &str) -> Option<&'static Entry> {
+    if path_or_id.starts_with(content_hub::PREFIX) {
+        return None;
+    }
     let stem = std::path::Path::new(path_or_id)
         .file_stem()
         .and_then(|s| s.to_str())

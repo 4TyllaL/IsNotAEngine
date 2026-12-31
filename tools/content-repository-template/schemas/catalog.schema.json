@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "title": "IsNotAEngine Content Hub catalog V1",
+  "required": [
+    "schema_version",
+    "catalog_version",
+    "published_at",
+    "wallpapers"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "catalog_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "published_at": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "wallpapers": {
+      "type": "array",
+      "maxItems": 256,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "manifest",
+          "package",
+          "thumbnail"
+        ],
+        "properties": {
+          "manifest": {
+            "$ref": "manifest.schema.json"
+          },
+          "package": {
+            "$ref": "#/$defs/package"
+          },
+          "thumbnail": {
+            "$ref": "#/$defs/thumbnail"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "package": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "url",
+        "size",
+        "sha256"
+      ],
+      "properties": {
+        "url": {
+          "type": "string",
+          "pattern": "^https://github\\.com/4TyllaL/IsNotAEngine-Wallpapers/releases/download/[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$",
+          "maxLength": 8192
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 268435456
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "thumbnail": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "url",
+        "size",
+        "sha256"
+      ],
+      "properties": {
+        "url": {
+          "type": "string",
+          "pattern": "^https://github\\.com/4TyllaL/IsNotAEngine-Wallpapers/releases/download/[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$",
+          "maxLength": 8192
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 524288
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    }
+  }
+}

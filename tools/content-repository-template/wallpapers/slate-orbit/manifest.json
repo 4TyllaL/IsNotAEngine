@@ -1,0 +1,16 @@
+{
+  "id": "slate-orbit",
+  "version": "1.0.0",
+  "published_at": 1798675200,
+  "author": "NT Studio",
+  "kind": "shader",
+  "category": "Ambient",
+  "min_engine_version": "1.0.0",
+  "titles": { "pt-BR": "Órbitas de Ardósia", "en-US": "Slate Orbit" },
+  "descriptions": {
+    "pt-BR": "Anéis finos giram sobre um céu azul-ardósia. Um pequeno satélite cruza o horizonte.",
+    "en-US": "Thin rings drift across a slate-blue sky. A small satellite crosses the horizon."
+  },
+  "tags": ["orbit", "space", "minimal"],
+  "audio_reactive": false
+}

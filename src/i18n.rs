@@ -378,7 +378,12 @@ mod tests {
 
     /// Chaves citadas no `studio.html` (atributos `data-i18n*="..."` e literais `'toast.x'`/`'lang.x'`).
     fn keys_used_by_studio() -> BTreeSet<String> {
-        let html = format!("{}{}", include_str!("studio/studio.html"), include_str!("studio/lab.html"));
+        let html = [
+            include_str!("studio/studio.html"),
+            include_str!("studio/lab.html"),
+            include_str!("studio/content_hub.js"),
+        ]
+        .concat();
         let mut keys = BTreeSet::new();
         let mut rest = html.as_str();
         while let Some(i) = rest.find("data-i18n") {
@@ -393,7 +398,7 @@ mod tests {
                 }
             }
         }
-        for prefix in ["'toast.", "'lang.", "'ui.", "'tour.", "'tr.", "'labui."] {
+        for prefix in ["'toast.", "'lang.", "'ui.", "'tour.", "'tr.", "'labui.", "'hub."] {
             let mut rest = html.as_str();
             while let Some(i) = rest.find(prefix) {
                 let after = &rest[i + 1..];

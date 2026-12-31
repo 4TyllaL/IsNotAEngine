@@ -1,0 +1,16 @@
+{
+  "id": "copper-tides",
+  "version": "1.0.0",
+  "published_at": 1798675200,
+  "author": "NT Studio",
+  "kind": "image",
+  "category": "Ambient",
+  "min_engine_version": "1.0.0",
+  "titles": { "pt-BR": "Marés de Cobre", "en-US": "Copper Tides" },
+  "descriptions": {
+    "pt-BR": "Camadas de dunas escuras recortam um horizonte de cobre.",
+    "en-US": "Dark layers of dunes silhouette a copper horizon."
+  },
+  "tags": ["dunes", "copper", "minimal"],
+  "audio_reactive": false
+}

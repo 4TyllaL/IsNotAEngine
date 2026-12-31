@@ -75,6 +75,15 @@
 
   main { position: relative; overflow-y: auto; overflow-x: hidden; padding: 26px calc(28px + var(--dock-pad)) 48px 32px; transition: padding-right .26s cubic-bezier(.2,.8,.2,1); }
   .view { display: none; }
+  .hub-filters, .hub-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .nav[data-view="discover"]:focus-visible, #view-discover :focus-visible, #hubSettings :focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }
+  #view-discover .fg-card { padding-bottom: 10px; min-width: 0; overflow-wrap: anywhere; }
+  #view-discover details, #view-discover .hub-actions { margin: 8px 12px 0; }
+  #view-discover summary { cursor: pointer; color: var(--muted); }
+  .hub-thumb { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .hub-notice { color: #f9c773; }
+  #hubSettings label { display: block; margin: 7px 0; }
+  #hubSettings input { accent-color: var(--brand); }
   .view.active { display: block; animation: in .28s ease; }
   @keyframes in { from { opacity: 0; transform: translateY(6px); } }
   main.lab-on { padding: 0; overflow: hidden; }
@@ -934,6 +943,9 @@
     <button class="nav active" data-view="gallery">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>
       <span data-i18n="nav.inicio_galeria">Início · Galeria</span></button>
+    <button class="nav" data-view="discover">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M16 8l-2.5 5.5L8 16l2.5-5.5z"/></svg>
+      <span data-i18n="hub.discover">Explorar</span><small class="hub-notice" id="hubBadge" hidden></small></button>
     <button class="nav" data-view="create">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3l1.9 4.8L18.7 9.7l-4.8 1.9L12 16.4l-1.9-4.8L5.3 9.7l4.8-1.9z"/><path d="M19 16v4M17 18h4"/></svg>
       <span data-i18n="nav.criar_ia">Criar &amp; IA</span></button>
@@ -1178,6 +1190,20 @@
             <div class="row"><div><div class="t" data-i18n="dock.mostrar_console_de_log">Mostrar console de log</div><div class="d" data-i18n="dock.janela_de_diagnostico_do_mot">Janela de diagnóstico do motor.</div></div>
               <label class="switch"><input type="checkbox" id="showConsole"><span></span></label></div>
           </div>
+          <div class="group-title" data-i18n="hub.settings">Conteúdo oficial</div>
+          <div class="group" id="hubSettings">
+            <div class="row col-row"><div>
+              <div class="d" data-i18n="hub.privacy">O Studio consulta o GitHub para obter o catálogo e miniaturas.</div>
+              <label><input type="checkbox" id="hubAutomatic"> <span data-i18n="hub.automatic">Verificar automaticamente</span></label>
+              <label><input type="checkbox" id="hubNotifyNew"> <span data-i18n="hub.notify_new">Avisar sobre novos wallpapers</span></label>
+              <label><input type="checkbox" id="hubNotifyUpdates"> <span data-i18n="hub.notify_updates">Avisar sobre atualizações</span></label>
+              <p id="hubUsage" class="d"></p>
+              <div class="hub-actions">
+                <button type="button" class="btn" id="hubCheckSettings" data-i18n="hub.check">Verificar agora</button>
+                <button type="button" class="btn" id="hubClean" data-i18n="hub.clear_cache">Limpar miniaturas</button>
+              </div>
+            </div></div>
+          </div>
           <div class="group-title" data-i18n="dock.dados">Dados</div>
           <div class="group">
             <div class="row"><div><div class="t" data-i18n="dock.pasta_de_dados">Pasta de dados</div><div class="d" data-i18n="dock.configuracao_cache_e_importa">Configuração, cache e importados.</div></div>
@@ -1193,6 +1219,23 @@
       </div>
     </aside>
 
+    <section class="view" id="view-discover" aria-labelledby="hubTitle">
+      <div class="fg-title">
+        <h2 id="hubTitle" data-i18n="hub.discover">Explorar</h2>
+        <button type="button" class="btn" id="hubCheck" data-i18n="hub.check">Verificar agora</button>
+      </div>
+      <p id="hubStatus" role="status"></p>
+      <div class="hub-filters">
+        <input type="search" class="search" id="hubSearch" data-i18n-placeholder="hub.search" data-i18n-aria="hub.search" maxlength="100">
+        <select class="search" id="hubCategory" data-i18n-aria="hub.category"></select>
+        <select class="search" id="hubType" data-i18n-aria="hub.type"></select>
+        <label><input type="checkbox" id="hubInstalled"> <span data-i18n="hub.installed_only">Só instalados</span></label>
+        <label><input type="checkbox" id="hubNewest" checked> <span data-i18n="hub.newest">Novidades primeiro</span></label>
+        <button type="button" class="btn" id="hubRead" data-i18n="hub.mark_read" hidden>Marcar como lido</button>
+      </div>
+      <p id="hubEmpty" class="empty" hidden></p>
+      <div class="fg-grid" id="hubGrid"></div>
+    </section>
     <section class="view" id="view-lab"></section>
 
     <section class="view" id="view-create">
@@ -1454,7 +1497,7 @@ function i18nRefresh() {
     () => state.selected && heroInfo(state.selected), () => state.selected && renderTune(state.selected), () => renderTemplates(), () => renderFeatured(), () => renderAppRules(), () => send({ action: 'list_apps' }),
     () => document.querySelector('#view-lab iframe')?.contentWindow?.applyLabI18n?.()]) { try { f(); } catch { /* tela ainda não montada */ } }
 }
-window.onI18n = b => { I18N = b; applyI18n(); fillLangSel(); i18nRefresh(); };
+window.onI18n = b => { I18N = b; applyI18n(); fillLangSel(); i18nRefresh(); window.contentHubLanguage?.(); };
 /* O motor manda os wallpapers embutidos já no idioma novo (título, descrição, categoria e parâmetros). */
 window.onCatalog = list => {
   for (const it of list || []) {
@@ -1511,6 +1554,7 @@ function videoEl(e, autoplay) {
 function entryFor(spec) {
   // Endereços da internet não são mais wallpapers (config antiga): ficam fora da galeria e das prévias.
   if (!spec || /^[a-z][a-z0-9+.-]*:\/\//i.test(spec)) return null;
+  if (spec.startsWith('official:')) return catalog.find(e => e.id === spec) || null;
   const id = LEGACY[stem(spec)] || stem(spec);
   return catalog.find(e => e.id === spec || e.id === id) || addImported(spec);
 }
@@ -1588,7 +1632,7 @@ let tuneSend = 0;
 function renderTune(e) {
   const box = $('#tune');
   box.textContent = '';
-  const ps = (e && e.kind === 'shader' && e.params) || [];
+  const ps = (e && (e.kind === 'shader' || e.kind === 'official') && e.params) || [];
   box.hidden = !ps.length;
   if (!ps.length) return;
   const mine = config.shader_params[e.path] || (config.shader_params[e.path] = {});
@@ -1650,7 +1694,15 @@ function setStage(entry) {
   stage.querySelectorAll('canvas, iframe, video, img.stage-img, .ph').forEach(n => n.remove());
   const tag = $('#stageTag');
   const kind = look(entry), imp = entry.kind === 'imported' ? ' · importado' : '';
-  if (kind === 'shader') {
+  if (entry.kind === 'official' && entry.thumbnail) {
+    const img = document.createElement('img');
+    img.className = 'stage-img hub-thumb';
+    img.alt = '';
+    img.src = entry.thumbnail;
+    img.onerror = () => img.remove();
+    stage.prepend(img);
+    tag.textContent = tr('hub.settings');
+  } else if (kind === 'shader') {
     const c = document.createElement('canvas');
     c.width = 768; c.height = 432;
     stage.prepend(c);
@@ -1753,7 +1805,8 @@ function renderChips() {
 
 /* Tipo do wallpaper para o filtro: o que desenha por shader, o que é página, vídeo ou imagem (estático). */
 const TYPES = [['todos'], ['shader'], ['web'], ['video'], ['imagem']];
-const typeOf = e => look(e) || 'outro';
+const HUB_KIND = { image: 'hub.kind_image', video: 'hub.kind_video', shader: 'hub.kind_shader', web: 'hub.kind_web' };
+const typeOf = e => e.kind === 'official' ? (e.ext === 'image' ? 'imagem' : e.ext) : look(e) || 'outro';
 function renderTypeChips() {
   const el = $('#typeChips');
   if (el) {
@@ -1817,6 +1870,7 @@ function badgesFor(e) {
   else if (look(e) === 'imagem') b.push(tr('ui.kind_image'));
   else if (look(e) === 'video') b.push(tr('ui.kind_video'));
   else if (e.kind === 'web') b.push(tr('ui.type_web'));
+  else if (e.kind === 'official') b.push(tr(HUB_KIND[e.ext]));
   else b.push(e.ext);
   if (e.audio) b.push(tr('ui.badge_audio'));
   return b;
@@ -1861,7 +1915,9 @@ function renderGrid() {
     const isSel = isSameEntry(state.selected, e);
     const isAppliedOnCur = isSameEntry(state.active[state.monitor], e);
     const pinHtml = `${e.audio ? `<i title="${esc(tr('ui.reacts_audio'))}">♪</i>` : ''}${onMonitors.map(n => `<i class="on" title="${esc(tr('ui.running_on', { n }))}">${n}</i>`).join('')}`;
-    const thumbMedia = look(e) === 'shader' ? '<canvas width="352" height="198"></canvas>' : look(e) ? '' : `<div class="ph">${e.ext.toUpperCase()}</div>`;
+    const thumbMedia = e.kind === 'official' && e.thumbnail
+      ? `<img class="hub-thumb" alt="" loading="lazy" decoding="async" src="${esc(e.thumbnail)}">`
+      : look(e) === 'shader' ? '<canvas width="352" height="198"></canvas>' : look(e) ? '' : `<div class="ph">${e.ext.toUpperCase()}</div>`;
 
     // 1. Card compacto do carrossel horizontal (no palco)
     const card = document.createElement('button');
@@ -1927,6 +1983,7 @@ function select(e, scrollToCenter) {
   heroInfo(e);
   setStage(e);
   renderTune(e);
+  window.contentHubTune?.(e);
   $('#removeBtn').hidden = !isRemovable(e);
   $('#renameBtn').hidden = !isRemovable(e);
   $('#freezeBtn').hidden = look(e) !== 'shader';
@@ -2608,10 +2665,19 @@ window.updateMonitorsList = list => {
   monitors = list;
   if (!monitors.some(m => m.id === state.monitor)) state.monitor = monitors[0]?.id ?? 0;
   renderMonitors(); renderStatus(); refreshDynamicSettings();
+  window.contentHubMonitors?.();
 };
 /* O motor confirma ou recusa cada troca; só então o Studio anuncia o resultado. */
 const titleOf = path => { const e = catalog.find(x => x.path === path || x.id === path); return e ? e.title : stem(path); };
 window.onApplied = (monitor, path, costMs) => {
+  if (path.startsWith('official:')) {
+    const item = entryFor(path);
+    for (const m of monitors.filter(m => monitor === null || m.id === monitor)) {
+      state.active[m.id] = item;
+      (config.monitor_wallpapers ||= {})[m.id] = path;
+    }
+    renderMonitors(); renderGrid(); refreshApply();
+  }
   let msg = monitor === null ? tr('toast.applied_all', { title: titleOf(path) }) : tr('toast.applied_monitor', { title: titleOf(path), n: monitor + 1 });
   // O motor mediu o custo do shader na GPU: acima do que cabe em 30 fps (em 1080p), avisa que ele é pesado.
   if (typeof costMs === 'number' && costMs > 1000 / 30) msg += ' ' + tr('toast.shader_slow', { ms: Math.round(costMs) });
@@ -2663,6 +2729,7 @@ function showView(name) {
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + name));
   if (name === 'create') loadDrafts();
   if (name === 'ai') aiMaybeWizard();
+  window.contentHubView?.(name);
   const isLab = name === 'lab';
   document.querySelector('main').classList.toggle('lab-on', isLab);
   if ($('#rightDock')) $('#rightDock').hidden = isLab;
@@ -3440,5 +3507,6 @@ select(state.active[state.monitor] || catalog[0], true);
 send({ action: 'select_monitor', monitor: state.monitor });
 if (!config.tour_done) setTimeout(openTour, 600);
 </script>
+<script src="/hub.js"></script>
 </body>
 </html>

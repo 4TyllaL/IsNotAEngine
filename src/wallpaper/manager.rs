@@ -137,6 +137,14 @@ impl WallpaperManager {
     }
 
     fn build(&mut self, device: &ID3D11Device, monitor_id: usize, spec: &str) -> Option<Box<dyn Wallpaper>> {
+        if spec.starts_with(content_hub::PREFIX) {
+            let (kind, file) = crate::content_runtime::resolve(spec)?;
+            if kind == content_hub::Kind::Web {
+                let root = file.parent()?.to_owned();
+                return self.create_web(monitor_id, WebSource::Dir { root, entry: kind.file().into() });
+            }
+            return Self::build_official_d3d(device, kind, file);
+        }
         // Vídeo de fábrica (`video:<nome>`): o arquivo fica na pasta `videos` do app.
         if spec.starts_with(super::factory::PREFIX) {
             let file = super::factory::resolve(spec)?;
@@ -180,8 +188,25 @@ impl WallpaperManager {
         }
     }
 
+    pub fn uses_spec(&self, spec: &str) -> bool {
+        self.specs.values().any(|value| value == spec)
+    }
+
+    fn build_official_d3d(device: &ID3D11Device, kind: content_hub::Kind, path: PathBuf) -> Option<Box<dyn Wallpaper>> {
+        match kind {
+            content_hub::Kind::Shader => ShaderWallpaper::from_file(device, path).ok().map(|w| Box::new(w) as _),
+            content_hub::Kind::Image => ImageWallpaper::from_file(device, path).ok().map(|w| Box::new(w) as _),
+            content_hub::Kind::Video => VideoWallpaper::from_file(device, path).ok().map(|w| Box::new(w) as _),
+            content_hub::Kind::Web => None,
+        }
+    }
+
     /// Instancia um wallpaper D3D11 autônomo (Shader, Vídeo ou Imagem) para uso na proteção de tela viva.
     pub fn build_d3d_standalone(device: &ID3D11Device, spec: &str) -> Option<Box<dyn Wallpaper>> {
+        if spec.starts_with(content_hub::PREFIX) {
+            let (kind, file) = crate::content_runtime::resolve(spec)?;
+            return Self::build_official_d3d(device, kind, file);
+        }
         let path = Path::new(spec);
         let ext = path.extension().and_then(|e| e.to_str()).unwrap_or("").to_ascii_lowercase();
         if path.exists() {
@@ -453,7 +478,8 @@ mod tests {
             manager.update_web_audio(0, &audio_snap);
 
             // 3. Alterna para shader HLSL
-            let shader_path = std::env::temp_dir().join("isnotaengine_test_fallback.hlsl");
+            let dir = content_hub::store::Stage::new(&std::env::temp_dir()).unwrap();
+            let shader_path = dir.path().join("fallback.hlsl");
             std::fs::write(&shader_path, FALLBACK_SOURCE).unwrap();
             let res2 = manager.set_monitor_wallpaper(&gpu.device, 0, &shader_path.to_string_lossy());
             assert!(res2.is_ok(), "set_monitor_wallpaper com Shader falhou: {:?}", res2.err());

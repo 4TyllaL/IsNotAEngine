@@ -2,7 +2,8 @@
 
 use std::num::NonZeroIsize;
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, mpsc};
+use std::time::{Duration, Instant};
 use tracing::{error, info};
 use windows::{
     Win32::Foundation::*,
@@ -20,7 +21,6 @@ use raw_window_handle::{
 use webview2_com::{
     CreateCoreWebView2EnvironmentCompletedHandler,
     Microsoft::Web::WebView2::Win32::*,
-    wait_with_pump,
 };
 use wry::{Rect, WebView, WebViewBuilder, WebViewBuilderExtWindows, dpi::{LogicalPosition, PhysicalSize, Position, Size}};
 
@@ -31,13 +31,15 @@ use crate::wallpaper::catalog;
 
 const BASE_WIDTH: i32 = 1160;
 const BASE_HEIGHT: i32 = 820;
+const WEBVIEW_ENV_TIMEOUT: Duration = Duration::from_secs(15);
+const STUDIO_INIT_TIMEOUT: Duration = Duration::from_secs(40);
 
 pub const WM_STUDIO_COMMAND: u32 = WM_USER + 500;
 
 const STUDIO_HTML: &str = include_str!("studio.html");
 
 fn create_webview_environment(data_dir: &Path) -> windows::core::Result<ICoreWebView2Environment> {
-    let (tx, rx) = std::sync::mpsc::channel();
+    let (tx, rx) = mpsc::channel();
     let handler = CreateCoreWebView2EnvironmentCompletedHandler::create(Box::new(
         move |error_code, env| {
             let res = (|| {
@@ -49,7 +51,7 @@ fn create_webview_environment(data_dir: &Path) -> windows::core::Result<ICoreWeb
         },
     ));
 
-    let _ = std::fs::create_dir_all(data_dir);
+    std::fs::create_dir_all(data_dir).map_err(|err| Error::new(E_FAIL, err.to_string()))?;
     let data_dir_h = windows::core::HSTRING::from(data_dir.to_string_lossy().as_ref());
     // As prévias de wallpapers importados rodam neste WebView2: o WebRTC não passa pela CSP, então o UDP direto é desligado
     // também aqui (a página de um terceiro não pode consultar STUN nem revelar o IP).
@@ -65,11 +67,46 @@ fn create_webview_environment(data_dir: &Path) -> windows::core::Result<ICoreWeb
         )?;
     }
 
-    
-    wait_with_pump(rx).map_err(|e| match e {
-        webview2_com::Error::WindowsError(we) => we,
-        _ => windows::core::Error::from(windows::Win32::Foundation::E_FAIL),
-    })?
+    wait_for_webview(rx, WEBVIEW_ENV_TIMEOUT)?
+}
+
+fn timeout_error(message: &str) -> Error {
+    Error::new(HRESULT::from_win32(ERROR_TIMEOUT.0), message)
+}
+
+/// WebView2 delivers the completion on this STA's message queue. Wait for messages
+/// without letting a missing callback hold the Studio or the engine indefinitely.
+fn wait_for_webview<T>(receiver: mpsc::Receiver<T>, timeout: Duration) -> Result<T> {
+    let deadline = Instant::now() + timeout;
+    loop {
+        match receiver.try_recv() {
+            Ok(result) => return Ok(result),
+            Err(mpsc::TryRecvError::Disconnected) => {
+                return Err(Error::new(E_FAIL, "Callback de inicialização do WebView2 foi descartado"));
+            }
+            Err(mpsc::TryRecvError::Empty) => {}
+        }
+        let remaining = deadline.saturating_duration_since(Instant::now());
+        if remaining.is_zero() {
+            return Err(timeout_error("WebView2 não concluiu a criação do ambiente"));
+        }
+        let milliseconds = remaining.as_millis().max(1) as u32;
+        unsafe {
+            let wait = MsgWaitForMultipleObjectsEx(None, milliseconds, QS_ALLINPUT, MWMO_INPUTAVAILABLE);
+            if wait == WAIT_FAILED {
+                return Err(Error::from_thread());
+            }
+            let mut msg = MSG::default();
+            if PeekMessageW(&mut msg, None, 0, 0, PM_REMOVE).as_bool() {
+                if msg.message == WM_QUIT {
+                    PostQuitMessage(msg.wParam.0 as i32);
+                    return Err(Error::from_hresult(HRESULT::from_win32(ERROR_CANCELLED.0)));
+                }
+                let _ = TranslateMessage(&msg);
+                DispatchMessageW(&msg);
+            }
+        }
+    }
 }
 
 #[derive(serde::Serialize)]
@@ -90,6 +127,8 @@ impl From<&MonitorInfo> for MonitorDto {
 static SELECTED_MONITOR_HINT: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
 
 pub struct StudioCallbacks {
+    pub on_content_remove: Box<dyn Fn(String) + Send + Sync>,
+    pub on_content_event: Box<dyn Fn(crate::content_runtime::Event) + Send + Sync>,
     pub on_wallpaper_change: Box<dyn Fn(usize, String) + Send + Sync>,
     pub on_fps_change: Box<dyn Fn(u32) + Send + Sync>,
     pub on_pause_covered_change: Box<dyn Fn(bool) + Send + Sync>,
@@ -167,6 +206,8 @@ impl HasWindowHandle for WindowWrapper {
 pub struct StudioWindow {
     hwnd: HWND,
     webview: Option<Box<WebView>>,
+    #[cfg(test)]
+    _test_profile: content_hub::store::Stage,
 }
 
 static GLOBAL_WEBVIEW_PTR: Mutex<Option<usize>> = Mutex::new(None);
@@ -218,6 +259,9 @@ impl StudioWindow {
             let x = work.left + (work.right - work.left - width) / 2;
             let y = work.top + ((work.bottom - work.top - height) / 3).max(0);
 
+            #[cfg(test)]
+            let test_profile = content_hub::store::Stage::new(&std::env::temp_dir())
+                .map_err(|err| Error::new(E_FAIL, err.to_string()))?;
             let hwnd = CreateWindowExW(
                 WS_EX_APPWINDOW,
                 class_name,
@@ -262,11 +306,10 @@ impl StudioWindow {
 
             let shared_callbacks = Arc::new(callbacks);
 
-            let data_dir = if cfg!(test) {
-                std::env::temp_dir().join(format!("isnotaengine_test_wv_{}", std::process::id()))
-            } else {
-                EngineConfig::config_path().parent().unwrap_or(Path::new(".")).join("webview_data")
-            };
+            #[cfg(test)]
+            let data_dir = test_profile.path().join("webview_data");
+            #[cfg(not(test))]
+            let data_dir = EngineConfig::config_path().parent().unwrap_or(Path::new(".")).join("webview_data");
             let webview_res = crate::wallpaper::web::with_busy_retry(|dir| {
                 let env = create_webview_environment(&dir)
                     .map_err(|e| wry::Error::WebView2Error(webview2_com::Error::WindowsError(e)))?;
@@ -324,11 +367,17 @@ impl StudioWindow {
                 }
                 Err(e) => {
                     error!(error = %e, "Falha crítica ao inicializar WebView2 no Studio");
+                    let _ = DestroyWindow(hwnd);
                     return Err(Error::new(E_FAIL, format!("Falha crítica ao inicializar WebView2: {:?}", e)));
                 }
             };
 
-            Ok(Self { hwnd, webview })
+            Ok(Self {
+                hwnd,
+                webview,
+                #[cfg(test)]
+                _test_profile: test_profile,
+            })
         }
     }
 
@@ -424,11 +473,15 @@ impl StudioHandle {
         std::thread::Builder::new()
             .name("StudioUIThread".to_string())
             .spawn(move || {
-                unsafe {
-                    let _ = windows::Win32::System::Com::CoInitializeEx(
+                let com = unsafe {
+                    windows::Win32::System::Com::CoInitializeEx(
                         None,
                         windows::Win32::System::Com::COINIT_APARTMENTTHREADED,
-                    );
+                    )
+                };
+                if let Err(err) = com.ok() {
+                    let _ = init_tx.send(Err(err));
+                    return;
                 }
 
                 let thread_id = unsafe { windows::Win32::System::Threading::GetCurrentThreadId() };
@@ -443,15 +496,17 @@ impl StudioHandle {
                 };
 
                 let hwnd = studio.hwnd;
+                if init_tx.send(Ok((hwnd.0 as usize, thread_id))).is_err() {
+                    return;
+                }
                 if open_on_start {
                     studio.show();
                 }
-                let _ = init_tx.send(Ok((hwnd.0 as usize, thread_id)));
 
                 // Loop de mensagens Win32 exclusivo da thread do Studio
                 unsafe {
                     let mut msg = MSG::default();
-                    while GetMessageW(&mut msg, None, 0, 0).as_bool() {
+                    while GetMessageW(&mut msg, None, 0, 0).0 > 0 {
                         while let Ok(cmd) = cmd_rx.try_recv() {
                             match cmd {
                                 StudioThreadCommand::Eval(script) => {
@@ -479,9 +534,10 @@ impl StudioHandle {
             })
             .map_err(|e| Error::new(E_FAIL, format!("Falha ao iniciar thread da UI do Studio: {}", e)))?;
 
-        let (hwnd_raw, thread_id) = init_rx
-            .recv()
-            .map_err(|_| Error::new(E_FAIL, "Thread do Studio encerrou prematuramente"))??;
+        let (hwnd_raw, thread_id) = init_rx.recv_timeout(STUDIO_INIT_TIMEOUT).map_err(|err| match err {
+            mpsc::RecvTimeoutError::Timeout => timeout_error("O Studio não terminou de inicializar"),
+            mpsc::RecvTimeoutError::Disconnected => Error::new(E_FAIL, "Thread do Studio encerrou prematuramente"),
+        })??;
 
         Ok(Self {
             hwnd_raw,
@@ -574,6 +630,8 @@ impl Drop for StudioWindow {
         if let Ok(mut g) = GLOBAL_WEBVIEW_PTR.lock() {
             *g = None;
         }
+        drop(self.webview.take());
+        unsafe { let _ = DestroyWindow(self.hwnd); }
     }
 }
 
@@ -666,6 +724,7 @@ fn handle_ipc_message(req: &str, cbs: &Arc<StudioCallbacks>, hwnd: HWND) {
         && let Some(action) = v.get("action").and_then(|a| a.as_str()) {
             tracing::debug!(action, "Mensagem IPC do Studio");
             match action {
+                "hub" => handle_hub_command(&v, cbs),
                 "set_wallpaper" => {
                     if let (Some(id), Some(path)) = (
                         v.get("monitor").and_then(|m| m.as_u64()),
@@ -858,6 +917,80 @@ fn handle_ipc_message(req: &str, cbs: &Arc<StudioCallbacks>, hwnd: HWND) {
 
 use std::os::windows::ffi::OsStrExt;
 
+fn handle_hub_command(value: &serde_json::Value, callbacks: &StudioCallbacks) {
+    use crate::content_runtime::{self, Event, Job};
+    let id = value["id"].as_str().filter(|id| content_hub::valid_id(id));
+    let (name, job) = match value["job"].as_str() {
+        Some("refresh") => ("refresh", Job::Refresh),
+        Some("install") if let Some(id) = id => ("install", Job::Install {
+            id: id.to_owned(), consent: value["consent"].as_bool() == Some(true),
+        }),
+        Some("thumbnail") if let Some(id) = id => ("thumbnail", Job::Thumb(id.to_owned())),
+        Some("remove") if let Some(id) = id => {
+            (callbacks.on_content_remove)(id.to_owned());
+            return;
+        }
+        Some("preferences") => {
+            let Ok(prefs) = serde_json::from_value(value["preferences"].clone()) else { return; };
+            ("preferences", Job::Preferences(prefs))
+        }
+        Some("acknowledge") => ("acknowledge", Job::Acknowledge),
+        Some("cache") => ("cache", Job::ClearThumbnails),
+        Some("cancel") => { content_runtime::cancel(); return; }
+        _ => return,
+    };
+    if let Err(error) = content_runtime::submit(job) {
+        (callbacks.on_content_event)(Event::new(name, id.map(str::to_owned), Err(error)));
+    }
+}
+
+fn hub_protocol(path: &str) -> Resp {
+    use std::borrow::Cow;
+    use crate::content_runtime;
+    let json = |value: serde_json::Value| {
+        let mut response = respond(200, "application/json", Cow::Owned(value.to_string().into_bytes()));
+        response.headers_mut().insert("Cache-Control", "no-store".parse().unwrap());
+        response
+    };
+    if path == "state" {
+        let store = match content_runtime::store() {
+            Ok(store) => store,
+            Err(error) => return json(serde_json::json!({ "available": false, "error": error })),
+        };
+        let data = store.snapshot();
+        let engine = content_hub::version(&data.engine).expect("valid engine version");
+        let items: Vec<_> = data.catalog.iter().map(|entry| {
+            let m = &entry.manifest;
+            let update = data.installed.iter().find(|item| item.manifest.id == m.id)
+                .is_some_and(|item| content_hub::version(&m.version).ok() > content_hub::version(&item.manifest.version).ok());
+            serde_json::json!({
+                "manifest": m, "size": entry.package.size, "thumbnail": entry.thumbnail.sha256,
+                "compatible": m.compatible(&engine, data.packaged), "update": update
+            })
+        }).collect();
+        let mut result = serde_json::to_value(data).unwrap_or_default();
+        result["catalog"] = serde_json::json!(items);
+        result["installing"] = serde_json::json!(content_runtime::installing());
+        return json(result);
+    }
+    if let Some(id) = path.strip_prefix("params/")
+        && let Some((content_hub::Kind::Shader, file)) = content_runtime::resolve(&format!("{}{id}", content_hub::PREFIX))
+        && let Ok(bytes) = content_hub::store::read_limited(&file, content_hub::Kind::Shader.limit())
+        && let Ok(code) = std::str::from_utf8(&bytes)
+    {
+        return json(serde_json::to_value(crate::render::params::parse(code).0).unwrap_or_default());
+    }
+    if let Some(id) = path.strip_prefix("thumb/").and_then(|rest| rest.split('/').next())
+        && let Ok(store) = content_runtime::store()
+        && let Ok(bytes) = store.thumbnail(id)
+    {
+        let mut response = respond(200, "image/png", Cow::Owned(bytes));
+        response.headers_mut().insert("Cache-Control", "no-store".parse().unwrap());
+        return response;
+    }
+    respond(404, "text/plain", Cow::Borrowed(b"404"))
+}
+
 fn choose_wallpaper_file(hwnd: HWND) -> Option<String> {
     unsafe {
         let mut file_buf = [0u16; 1024];
@@ -1017,6 +1150,16 @@ fn handle_studio_protocol(req: &wry::http::Request<Vec<u8>>) -> Resp {
     let path = req.uri().path();
     let query = req.uri().query().unwrap_or("");
 
+    if let Some(route) = path.strip_prefix("/hub/") {
+        return if req.method() == wry::http::Method::GET {
+            hub_protocol(route)
+        } else {
+            respond(405, "text/plain", Cow::Borrowed(b"405"))
+        };
+    }
+    if path == "/hub.js" {
+        return respond(200, "text/javascript; charset=utf-8", Cow::Borrowed(include_bytes!("content_hub.js")));
+    }
     if path == "/lab" {
         let mut resp = respond(200, "text/html; charset=utf-8", Cow::Borrowed(LAB_HTML.as_bytes()));
         resp.headers_mut().insert("Content-Security-Policy", STUDIO_CSP.parse().unwrap());
@@ -1315,15 +1458,23 @@ mod tests {
     }
 
     #[test]
-    fn test_studio_window_creation() {
-        unsafe {
-            let _ = windows::Win32::System::Com::CoInitializeEx(
-                None,
-                windows::Win32::System::Com::COINIT_APARTMENTTHREADED,
-            );
-        }
+    fn webview_environment_wait_has_a_deadline_and_reports_disconnection() {
+        let (sender, receiver) = mpsc::channel::<()>();
+        assert_eq!(
+            wait_for_webview(receiver, Duration::from_millis(10)).unwrap_err().code(),
+            HRESULT::from_win32(ERROR_TIMEOUT.0),
+        );
 
-        let config = EngineConfig::default();
+        let (closed_sender, receiver) = mpsc::channel::<()>();
+        drop(closed_sender);
+        assert_eq!(wait_for_webview(receiver, Duration::from_secs(1)).unwrap_err().code(), E_FAIL);
+        drop(sender);
+    }
+
+    #[test]
+    fn test_studio_window_creation() {
+        let mut config = EngineConfig::default();
+        config.open_studio = false;
         let callbacks = StudioCallbacks {
             on_wallpaper_change: Box::new(|_, _| {}),
             on_sync_all: Box::new(|_| {}),
@@ -1345,6 +1496,8 @@ mod tests {
             on_shader_param: Box::new(|_, _, _| {}),
             on_reset_shader_params: Box::new(|_| {}),
             on_remove_wallpaper: Box::new(|_| {}),
+            on_content_remove: Box::new(|_| {}),
+            on_content_event: Box::new(|_| {}),
             on_wallpaper_title: Box::new(|_, _| {}),
             on_data_usage: Box::new(|| {}),
             on_clean_data: Box::new(|_| {}),
@@ -1365,5 +1518,6 @@ mod tests {
         assert!(studio_handle.is_ok(), "StudioHandle deve spawnar com sucesso: {:?}", studio_handle.err());
         let handle = studio_handle.unwrap();
         assert!(unsafe { IsWindow(Some(handle.hwnd())).as_bool() });
+        unsafe { PostThreadMessageW(handle.thread_id, WM_QUIT, WPARAM(0), LPARAM(0)).unwrap(); }
     }
 }

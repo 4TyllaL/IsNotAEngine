@@ -50,6 +50,8 @@ jobs:
           $cargo = (Select-String -Path Cargo.toml -Pattern '^version\s*=\s*"([^"]+)"' | Select-Object -First 1).Matches[0].Groups[1].Value
           "version=$cargo" >> $env:GITHUB_OUTPUT
       - run: cargo build --locked --release
+        env:
+          IAE_CONTENT_HUB_PUBLIC_KEY: ${{ vars.IAE_CONTENT_HUB_PUBLIC_KEY }}
       - name: Assinar o executável (opcional)
         id: sign_exe
         shell: pwsh

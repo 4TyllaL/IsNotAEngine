@@ -144,6 +144,8 @@ pub struct WebWallpaper {
     trusted: bool,
     webview: WebView,
     _context: WebContext,
+    #[cfg(test)]
+    _test_profile: content_hub::store::Stage,
     paused: Cell<bool>,
     last_audio: Cell<Option<Instant>>,
     created: Instant,
@@ -297,6 +299,12 @@ impl WebWallpaper {
         };
         info!(name = %name, url = %url, "Criando WebWallpaper");
 
+        #[cfg(test)]
+        let test_profile = content_hub::store::Stage::new(&std::env::temp_dir())
+            .map_err(|err| Error::new(E_FAIL, err.to_string()))?;
+        #[cfg(test)]
+        let base_dir = test_profile.path().join("webview_wallpaper_data");
+        #[cfg(not(test))]
         let base_dir = crate::config::EngineConfig::config_path()
             .parent()
             .unwrap_or(Path::new("."))
@@ -370,6 +378,8 @@ impl WebWallpaper {
             trusted: matches!(source, WebSource::Builtin(_)),
             webview,
             _context: context,
+            #[cfg(test)]
+            _test_profile: test_profile,
             paused: Cell::new(false),
             last_audio: Cell::new(None),
             created: Instant::now(),
