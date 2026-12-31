@@ -2,9 +2,16 @@
 name = "IsNotAEngine"
 version = "1.0.0"
 edition = "2024"
+default-run = "IsNotAEngine"
 license = "MIT"
 
+[lib]
+name = "content_hub"
+path = "src/content_hub/lib.rs"
+
 [dependencies]
+ring = "0.17.14"
+semver = "1.0.28"
 raw-window-handle = "0.6.2"
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.152"
