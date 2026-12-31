@@ -10,7 +10,9 @@ Texto sugerido para o campo "Notas para a certificação" do Partner Center (em 
 > (click the ^ arrow if hidden) opens a menu to pause or change wallpaper. "Iniciar com o Windows" in Settings
 > uses the package StartupTask (disabled by default; the user turns it on).
 >
-> Network: none, except the optional "Criar com IA" tab, which calls the Anthropic/Google/OpenRouter APIs with an
+> Network: Discover fetches a signed catalog, thumbnails, and user-requested wallpaper packages from GitHub.
+> Automatic checks are off by default. The MSIX accepts official PNG images and MP4 video wallpapers.
+> The optional "Criar com IA" tab calls the Anthropic/Google/OpenRouter APIs with an
 > API key the user types. No key is provided or needed to review the app. The key is stored in Windows Credential Manager.
 >
 > Imported web wallpapers run in WebView2 with a Content-Security-Policy that blocks network access.

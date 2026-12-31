@@ -24,6 +24,7 @@
 - **Um app, cada monitor.** Shader, vídeo, página HTML/WebGL ou imagem, independentes por monitor, cada um com pausa e qualidade próprias.
 - **Renderização na GPU.** Shaders HLSL em Direct3D 11 com DirectComposition, atrás dos ícones da área de trabalho.
 - **Studio.** Interface em WebView2 com prévias renderizadas pelo próprio motor, playlist, agenda por horário, editor de cores e tour inicial.
+- **Explorar.** Descubra, baixe e atualize wallpapers oficiais de um catálogo assinado. As instalações ficam disponíveis offline. [Guia do Content Hub](docs/content-hub/ARCHITECTURE.md).
 - **Reativo.** Áudio do sistema (WASAPI loopback, 16 bandas), relógio, mouse e parallax chegam aos shaders no `cbuffer`.
 - **Leve por padrão.** Pausa sozinho quando uma janela cobre o monitor, na bateria e em jogos (modo desempenho com EcoQoS), e também quando um programa da sua lista (regras por aplicativo) está em primeiro plano. Vídeos são decodificados na GPU.
 - **Criar com IA.** Descreva o wallpaper e a IA escreve um shader, uma página ou uma imagem 4K. Usa a **sua** chave (Claude, Gemini ou OpenRouter); opcional.

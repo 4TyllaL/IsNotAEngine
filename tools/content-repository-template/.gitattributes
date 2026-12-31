@@ -1,0 +1,5 @@
+catalog/catalog.json -text
+catalog/catalog.sig binary
+*.png binary
+*.mp4 binary
+*.zip binary

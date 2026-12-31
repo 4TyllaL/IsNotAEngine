@@ -1,0 +1,5 @@
+*.pk8
+*.pem
+*.key
+/out-*/
+/preview-runs/

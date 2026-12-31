@@ -1,10 +1,9 @@
 # Catálogo embutido
 
 Política: a biblioteca inicial é **do projeto**. Todo wallpaper embutido (`src/wallpaper/catalog.rs`)
-foi escrito para o IsNotAEngine, sem código ou assets de terceiros. O que vier de fora entra pelas mãos
-do usuário (Criar › Importar arquivo, Shadertoy, página da internet), nunca por distribuição nossa.
-Distribuição remota de conteúdo não existe e exigiria um projeto de confiança próprio (conteúdo
-ativo pode executar comportamento indesejado).
+foi escrito para o IsNotAEngine, sem código ou assets de terceiros. O usuário pode adicionar conteúdo
+pela importação local. A seção **Explorar** oferece a biblioteca oficial distribuída pela NT Studio via
+catálogo assinado. Os IDs oficiais usam o prefixo `official:`. Consulte o [Content Hub](content-hub/ARCHITECTURE.md).
 
 Licença do conteúdo embutido: **MIT**, a mesma do projeto (arquivo `LICENSE`).
 

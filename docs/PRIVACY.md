@@ -16,11 +16,13 @@ O IsNotAEngine **não coleta, não envia e não vende dados pessoais**. Não há
 - Estado do Windows (bateria, jogo em tela cheia, janela cobrindo a tela) para pausar sozinho.
 
 ## Rede
-O app só usa a internet no recurso **opcional "Criar com IA"**: o texto que você escreve é enviado ao provedor que você escolheu
+No recurso **opcional "Criar com IA"**, o texto que você escreve é enviado ao provedor que você escolheu
 (Anthropic, Google ou OpenRouter), com a **sua** chave, para gerar um wallpaper. Esse envio segue a política do provedor.
 O recurso **opcional "Traduzir a interface com a IA"** (Ajustes › Sistema) usa o mesmo provedor e a mesma chave, só quando você
 confirma: envia ao provedor os **textos do próprio app** (nomes de botões, mensagens), em português e inglês, para gerar um
 pacote de idioma salvo no seu computador. Nada seu vai junto (nem wallpapers, nem arquivos, nem configurações).
+O **Content Hub** consulta o GitHub para obter o catálogo oficial quando você pede uma verificação ou ativa as consultas automáticas. Elas vêm desativadas. Explorar o catálogo pode baixar miniaturas. Os pacotes só são baixados quando você escolhe instalar ou atualizar um item. O GitHub recebe os dados normais da conexão HTTP, como o IP. O aplicativo não envia configurações, dados de áudio, listas de wallpapers instalados ou credenciais nessas consultas.
+
 Wallpapers web rodam sem acesso à internet.
 
 ## Crianças

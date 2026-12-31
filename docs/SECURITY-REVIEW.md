@@ -4,7 +4,11 @@ Data: 2026-10-16. Versão: 0.1.0 (commit posterior a "remove wallpaper por ender
 Autor: revisão de código feita por IA a pedido do mantenedor. **Não é um teste de invasão nem uma auditoria
 independente**: é uma leitura dirigida do código, com correções, testes e a lista do que sobra.
 
-## Resumo
+## Content Hub V1
+
+O backend de Explorar possui um cliente HTTPS separado para catálogo, miniaturas e pacotes oficiais. O Studio continua usando somente o protocolo local para o Hub. O carregamento de conteúdo oficial segue as restrições externas. Veja [segurança do Content Hub](content-hub/SECURITY.md) para o modelo de confiança, limites e política MSIX.
+
+## Resumo da revisão de 2026-10-16
 
 - Superfície de rede do app: **só o Criar com IA** (Claude, Gemini, OpenRouter), com a chave do próprio usuário.
   Wallpaper por endereço da internet foi **removido** nesta revisão.
