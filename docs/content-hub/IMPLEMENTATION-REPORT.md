@@ -30,4 +30,14 @@ A baseline de release do workspace foi de 8.235.520 bytes para o executável. A 
 
 O build de produção precisa da chave pública e da infraestrutura de conteúdo. O pacote MSIX mantém o Hub oficial em formatos passivos até certificação. Confirme disponibilidade e TLS com a base de segurança atualizada, o fluxo interativo em Windows e o desempenho com mídia real. Veja [SECURITY.md](SECURITY.md) e [RELEASE-CHECKLIST.md](RELEASE-CHECKLIST.md).
 
-Artefatos locais em `target/release/IsNotAEngine.exe` e `target/release/content-publisher.exe`. O GitHub CLI retornou token inválido para a conta configurada. A revisão automática também bloqueou o push por exigir autorização direta para o envio do código. O conector do GitHub autenticou a conta, mas retornou HTTP 403 na consulta de permissões do repositório. A branch e os commits permanecem locais.
+Artefatos da entrega inicial em `target/release/IsNotAEngine.exe` e `target/release/content-publisher.exe`. O código foi enviado para revisão no [PR #1](https://github.com/4TyllaL/IsNotAEngine/pull/1).
+
+## Acompanhamento do PR #1
+
+O GitHub Actions marcou os jobs `check` e `audit` como falhos antes de iniciar o runner. As anotações indicaram bloqueio de cobrança da conta. [Execução inicial do CI](https://github.com/4TyllaL/IsNotAEngine/actions/runs/52904521104)
+
+Em um perfil temporário fora do sandbox, os dois testes nativos de WebView2 e os testes HTTP de IA passaram antes das mudanças. Os resultados não confirmam a causa da janela de erro do processo WebView2. A inicialização do Studio agora limita a espera do ambiente a 15 s e a espera da thread do Studio a 40 s. Os testes do Studio e do gerenciador usam perfis WebView2 temporários exclusivos.
+
+Em uma cópia limpa com as correções, `cargo test --locked` terminou com 248 testes aprovados, incluindo os testes nativos do WebView2, e 6 ignorados preexistentes.
+
+A atualização do ZIP, do stack TLS e de outras dependências removeu as 13 vulnerabilidades reportadas pelo RustSec. A auditoria atualizada retornou sucesso com sete avisos remanescentes, incluindo dependências retiradas do índice e transitivas com avisos de manutenção.
