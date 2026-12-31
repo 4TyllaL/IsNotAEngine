@@ -478,7 +478,8 @@ mod tests {
             manager.update_web_audio(0, &audio_snap);
 
             // 3. Alterna para shader HLSL
-            let shader_path = std::env::temp_dir().join("isnotaengine_test_fallback.hlsl");
+            let dir = content_hub::store::Stage::new(&std::env::temp_dir()).unwrap();
+            let shader_path = dir.path().join("fallback.hlsl");
             std::fs::write(&shader_path, FALLBACK_SOURCE).unwrap();
             let res2 = manager.set_monitor_wallpaper(&gpu.device, 0, &shader_path.to_string_lossy());
             assert!(res2.is_ok(), "set_monitor_wallpaper com Shader falhou: {:?}", res2.err());
