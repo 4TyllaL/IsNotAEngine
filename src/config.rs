@@ -654,6 +654,13 @@ impl EngineConfig {
         self.monitor_keys = keys.to_vec();
     }
 
+    pub fn references_monitor_wallpaper(&self, spec: &str) -> bool {
+        self.monitor_wallpapers.values().any(|value| value == spec)
+            || self.monitor_wallpapers_by_key.iter().any(|(key, value)| {
+                value == spec && !self.monitor_keys.contains(key)
+            })
+    }
+
     /// Copia as atribuições por índice para o mapa por chave (chamado antes de salvar).
     fn sync_monitor_keys(&mut self) {
         for (id, key) in self.monitor_keys.iter().enumerate() {
@@ -1183,6 +1190,23 @@ open_studio = true
         assert!(leftovers.is_empty(), "arquivos temporários devem ser limpos após falha: {leftovers:?}");
         assert_eq!(std::fs::read_to_string(&cfg_path).unwrap(), before);
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn official_specs_keep_monitor_identity_and_stale_connected_keys_do_not_block_removal() {
+        let mut config = EngineConfig {
+            monitor_wallpapers: HashMap::from([(0, "official:matrix".into()), (1, "matrix".into())]),
+            ..EngineConfig::default()
+        };
+        config.resolve_monitors(&["left".into(), "right".into()]);
+        config.resolve_monitors(&["right".into(), "left".into()]);
+        assert_eq!(config.monitor_wallpapers[&0], "matrix");
+        assert_eq!(config.monitor_wallpapers[&1], "official:matrix");
+        config.resolve_monitors(&["right".into()]);
+        assert!(config.references_monitor_wallpaper("official:matrix"));
+        config.resolve_monitors(&["left".into(), "right".into()]);
+        config.monitor_wallpapers.insert(0, "aurora".into());
+        assert!(!config.references_monitor_wallpaper("official:matrix"));
     }
 
     #[test]

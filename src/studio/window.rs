@@ -90,6 +90,8 @@ impl From<&MonitorInfo> for MonitorDto {
 static SELECTED_MONITOR_HINT: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
 
 pub struct StudioCallbacks {
+    pub on_content_remove: Box<dyn Fn(String) + Send + Sync>,
+    pub on_content_event: Box<dyn Fn(crate::content_runtime::Event) + Send + Sync>,
     pub on_wallpaper_change: Box<dyn Fn(usize, String) + Send + Sync>,
     pub on_fps_change: Box<dyn Fn(u32) + Send + Sync>,
     pub on_pause_covered_change: Box<dyn Fn(bool) + Send + Sync>,
@@ -666,6 +668,7 @@ fn handle_ipc_message(req: &str, cbs: &Arc<StudioCallbacks>, hwnd: HWND) {
         && let Some(action) = v.get("action").and_then(|a| a.as_str()) {
             tracing::debug!(action, "Mensagem IPC do Studio");
             match action {
+                "hub" => handle_hub_command(&v, cbs),
                 "set_wallpaper" => {
                     if let (Some(id), Some(path)) = (
                         v.get("monitor").and_then(|m| m.as_u64()),
@@ -858,6 +861,80 @@ fn handle_ipc_message(req: &str, cbs: &Arc<StudioCallbacks>, hwnd: HWND) {
 
 use std::os::windows::ffi::OsStrExt;
 
+fn handle_hub_command(value: &serde_json::Value, callbacks: &StudioCallbacks) {
+    use crate::content_runtime::{self, Event, Job};
+    let id = value["id"].as_str().filter(|id| content_hub::valid_id(id));
+    let (name, job) = match value["job"].as_str() {
+        Some("refresh") => ("refresh", Job::Refresh),
+        Some("install") if let Some(id) = id => ("install", Job::Install {
+            id: id.to_owned(), consent: value["consent"].as_bool() == Some(true),
+        }),
+        Some("thumbnail") if let Some(id) = id => ("thumbnail", Job::Thumb(id.to_owned())),
+        Some("remove") if let Some(id) = id => {
+            (callbacks.on_content_remove)(id.to_owned());
+            return;
+        }
+        Some("preferences") => {
+            let Ok(prefs) = serde_json::from_value(value["preferences"].clone()) else { return; };
+            ("preferences", Job::Preferences(prefs))
+        }
+        Some("acknowledge") => ("acknowledge", Job::Acknowledge),
+        Some("cache") => ("cache", Job::ClearThumbnails),
+        Some("cancel") => { content_runtime::cancel(); return; }
+        _ => return,
+    };
+    if let Err(error) = content_runtime::submit(job) {
+        (callbacks.on_content_event)(Event::new(name, id.map(str::to_owned), Err(error)));
+    }
+}
+
+fn hub_protocol(path: &str) -> Resp {
+    use std::borrow::Cow;
+    use crate::content_runtime;
+    let json = |value: serde_json::Value| {
+        let mut response = respond(200, "application/json", Cow::Owned(value.to_string().into_bytes()));
+        response.headers_mut().insert("Cache-Control", "no-store".parse().unwrap());
+        response
+    };
+    if path == "state" {
+        let store = match content_runtime::store() {
+            Ok(store) => store,
+            Err(error) => return json(serde_json::json!({ "available": false, "error": error })),
+        };
+        let data = store.snapshot();
+        let engine = content_hub::version(&data.engine).expect("valid engine version");
+        let items: Vec<_> = data.catalog.iter().map(|entry| {
+            let m = &entry.manifest;
+            let update = data.installed.iter().find(|item| item.manifest.id == m.id)
+                .is_some_and(|item| content_hub::version(&m.version).ok() > content_hub::version(&item.manifest.version).ok());
+            serde_json::json!({
+                "manifest": m, "size": entry.package.size, "thumbnail": entry.thumbnail.sha256,
+                "compatible": m.compatible(&engine, data.packaged), "update": update
+            })
+        }).collect();
+        let mut result = serde_json::to_value(data).unwrap_or_default();
+        result["catalog"] = serde_json::json!(items);
+        result["installing"] = serde_json::json!(content_runtime::installing());
+        return json(result);
+    }
+    if let Some(id) = path.strip_prefix("params/")
+        && let Some((content_hub::Kind::Shader, file)) = content_runtime::resolve(&format!("{}{id}", content_hub::PREFIX))
+        && let Ok(bytes) = content_hub::store::read_limited(&file, content_hub::Kind::Shader.limit())
+        && let Ok(code) = std::str::from_utf8(&bytes)
+    {
+        return json(serde_json::to_value(crate::render::params::parse(code).0).unwrap_or_default());
+    }
+    if let Some(id) = path.strip_prefix("thumb/").and_then(|rest| rest.split('/').next())
+        && let Ok(store) = content_runtime::store()
+        && let Ok(bytes) = store.thumbnail(id)
+    {
+        let mut response = respond(200, "image/png", Cow::Owned(bytes));
+        response.headers_mut().insert("Cache-Control", "no-store".parse().unwrap());
+        return response;
+    }
+    respond(404, "text/plain", Cow::Borrowed(b"404"))
+}
+
 fn choose_wallpaper_file(hwnd: HWND) -> Option<String> {
     unsafe {
         let mut file_buf = [0u16; 1024];
@@ -1017,6 +1094,16 @@ fn handle_studio_protocol(req: &wry::http::Request<Vec<u8>>) -> Resp {
     let path = req.uri().path();
     let query = req.uri().query().unwrap_or("");
 
+    if let Some(route) = path.strip_prefix("/hub/") {
+        return if req.method() == wry::http::Method::GET {
+            hub_protocol(route)
+        } else {
+            respond(405, "text/plain", Cow::Borrowed(b"405"))
+        };
+    }
+    if path == "/hub.js" {
+        return respond(200, "text/javascript; charset=utf-8", Cow::Borrowed(include_bytes!("content_hub.js")));
+    }
     if path == "/lab" {
         let mut resp = respond(200, "text/html; charset=utf-8", Cow::Borrowed(LAB_HTML.as_bytes()));
         resp.headers_mut().insert("Content-Security-Policy", STUDIO_CSP.parse().unwrap());
@@ -1345,6 +1432,8 @@ mod tests {
             on_shader_param: Box::new(|_, _, _| {}),
             on_reset_shader_params: Box::new(|_| {}),
             on_remove_wallpaper: Box::new(|_| {}),
+            on_content_remove: Box::new(|_| {}),
+            on_content_event: Box::new(|_| {}),
             on_wallpaper_title: Box::new(|_, _| {}),
             on_data_usage: Box::new(|| {}),
             on_clean_data: Box::new(|_| {}),
