@@ -11,4 +11,3 @@
 ## Microsoft Store
 
 A política 10.2.2 restringe mudanças substanciais de funcionalidade via código dinâmico. A distribuição MSIX do Hub aceita PNG e MP4. Shader e HTML oficiais ficam indisponíveis nessa edição até revisão de certificação. Aplicativos empacotados usam a pasta de dados do aplicativo para escrita. [Microsoft Store Policies, § 10.2.2](https://learn.microsoft.com/en-us/windows/uwp/publish/store-policies)
-

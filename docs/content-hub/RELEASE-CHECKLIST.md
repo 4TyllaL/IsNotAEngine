@@ -8,4 +8,3 @@
 - [ ] Validar o bundle, fazer upload dos ativos antes do catálogo e publicar JSON e assinatura juntos.
 - [ ] Exercitar a baseline, as notificações seguintes, importados, multimonitor, cancelamento e persistência offline.
 - [ ] Confirmar que o build sem chave mantém a biblioteca local utilizável.
-

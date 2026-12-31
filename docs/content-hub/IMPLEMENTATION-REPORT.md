@@ -26,9 +26,8 @@ O projeto reutiliza serde, serde_json, ureq, zip e png. `ring` e `semver` agora 
 
 ## Medições e riscos
 
-A baseline de release do workspace foi de 8.235.520 bytes para o executável. A medição inicial com o Hub foi de 8.829.952 bytes, acréscimo de 594.432 bytes. O Shader Lab compilou **Órbitas de Ardósia** em 56,9 ms e mediu 0,08 ms de GPU para um frame de prévia de 640 × 360. A medição da prévia inclui o renderer e não mede o impacto do Hub durante o uso normal. O render loop ficou sem chamadas HTTP ou processamento por frame de catálogo.
+A baseline de release do workspace foi de 8.235.520 bytes para o executável. A medição final com o Hub foi de 8.832.000 bytes, acréscimo de 596.480 bytes (7,2%). O Shader Lab compilou **Órbitas de Ardósia** em 56,9 ms e mediu 0,08 ms de GPU para um frame de prévia de 640 × 360. A medição da prévia inclui o renderer e não mede o impacto do Hub durante o uso normal. O render loop ficou sem chamadas HTTP ou processamento por frame de catálogo.
 
 O build de produção precisa da chave pública e da infraestrutura de conteúdo. O pacote MSIX mantém o Hub oficial em formatos passivos até certificação. Confirme disponibilidade e TLS com a base de segurança atualizada, o fluxo interativo em Windows e o desempenho com mídia real. Veja [SECURITY.md](SECURITY.md) e [RELEASE-CHECKLIST.md](RELEASE-CHECKLIST.md).
 
-Artefatos locais em `target/release/IsNotAEngine.exe` e `target/release/content-publisher.exe`. O GitHub CLI retornou token inválido para a conta configurada. O push e a abertura de PR dependem de acesso autenticado.
-
+Artefatos locais em `target/release/IsNotAEngine.exe` e `target/release/content-publisher.exe`. O GitHub CLI retornou token inválido para a conta configurada. A revisão automática também bloqueou o push por exigir autorização direta para o envio do código. O conector do GitHub autenticou a conta, mas retornou HTTP 403 na consulta de permissões do repositório. A branch e os commits permanecem locais.

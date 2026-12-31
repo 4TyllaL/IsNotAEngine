@@ -14,4 +14,3 @@ O motor continua resolvendo os IDs embutidos, `video:<nome>` e os caminhos impor
 A atualização troca a versão registrada depois de verificar o pacote. O wallpaper em execução pode continuar usando os arquivos da versão que abriu. O motor usa a versão nova na próxima aplicação ou inicialização. O startup limpa staging e as versões órfãs, preservando a versão registrada de cada ID. A remoção verifica o uso na engine, inclusive atribuições de telas desconectadas, antes de enviar a operação ao worker. O espaço informado inclui versões que aguardam limpeza no próximo startup.
 
 Em falha de rede, o último catálogo válido continua disponível. A engine resolve o conteúdo instalado pelo registro local, inclusive quando fica offline ou quando o item desaparece do catálogo.
-

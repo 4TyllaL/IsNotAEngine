@@ -15,4 +15,3 @@ Cada artefato inclui URL, tamanho exato em bytes e SHA-256 em hexadecimal minús
 
 - [JSON Schema do catálogo](../../tools/content-repository-template/schemas/catalog.schema.json)
 - [JSON Schema do manifesto](../../tools/content-repository-template/schemas/manifest.schema.json)
-

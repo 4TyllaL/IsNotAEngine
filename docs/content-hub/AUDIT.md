@@ -10,7 +10,7 @@ Branch original `main`, base `012d208`, origin `4TyllaL/IsNotAEngine`. Desenvolv
 | cargo clippy --locked --all-targets -- -D warnings | Passou |
 | cargo test --locked | Falhas preexistentes em testes com WebView2 e HTTP da IA, ver relatório final |
 | cargo audit | Bloqueado na atualização da base RustSec pelo sandbox |
-| cargo build --release --locked | Ver relatório final |
+| cargo build --release --locked | Passou, 8.235.520 bytes para o executável |
 
 ## Integração
 

@@ -27,4 +27,3 @@ jobs:
           if ($present.Count -eq 0) { exit 0 }
           if ($present.Count -ne $files.Count) { throw 'Incomplete publication' }
           cargo run --locked --manifest-path engine/Cargo.toml --bin content-publisher -- verify-catalog @files
-

@@ -13,4 +13,3 @@ O pacote é ZIP32, disco único, sem comentário, com dois arquivos regulares na
 Cada pacote leva um único arquivo de wallpaper. `preview.png` é servido como artefato separado, com até 512 KiB e 1024 × 1024. Prévia web ou shader em execução fica fora do fluxo de descoberta. A validação MP4 checa o contêiner na instalação. A Media Foundation valida e decodifica a mídia na aplicação.
 
 ZIP com arquivos extras, diretórios, symlinks, caminhos, ADS, aliases, arquivos criptografados ou formatos diferentes é recusado. O extrator confere os limites declarados e reais. A extração usa nomes definidos pela aplicação e arquivos novos em um diretório exclusivo. Os limites não dependem do tamanho do pacote anunciado pelo servidor.
-

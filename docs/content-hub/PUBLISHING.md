@@ -52,4 +52,3 @@ O comando `package wallpapers/neon-rain arquivo.zip` também gera um pacote indi
 4. Instale o item e aplique ao monitor desejado. Reabra offline para conferir a persistência. Mantenha os ativos da release disponíveis enquanto o catálogo apontar para ela.
 
 Se precisar voltar um wallpaper a uma implementação anterior, empacote os arquivos desejados sob uma nova versão SemVer e incremente a versão do catálogo. A atualização mantém a configuração associada ao ID.
-
